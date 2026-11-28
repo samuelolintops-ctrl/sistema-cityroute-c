@@ -6,7 +6,9 @@
 
 int pai(int i){
     /*
-    Retorna o indice do no pai de do elemento no indice i
+     * Retorna o indice do no pai de um elemento no vetor da heap.
+     * Parametros: i (indice do elemento atual).
+     * Retorno: indice inteiro correspondente ao no pai.
     */
     return (i - 1) / 2;
 }
@@ -14,7 +16,9 @@ int pai(int i){
 
 int filho_esquerdo(int i){
     /*
-    Retorna o indice do no filho esquerdo de do elemento no indice i
+     * Retorna o indice do filho esquerdo de um elemento no vetor da heap.
+     * Parametros: i (indice do elemento atual).
+     * Retorno: indice inteiro correspondente ao filho esquerdo.
     */    
     return 2 * i + 1;
 }
@@ -22,7 +26,9 @@ int filho_esquerdo(int i){
 
 int filho_direito(int i){
     /*
-    Retorna o indice do no filho direito de do elemento no indice i
+     * Retorna o indice do filho direito de um elemento no vetor da heap.
+     * Parametros: i (indice do elemento atual).
+     * Retorno: indice inteiro correspondente ao filho direito.
     */
     return 2 * i + 2;
 }
@@ -30,8 +36,10 @@ int filho_direito(int i){
 
 int tem_maior_prioridade(Pedido_entrega a, Pedido_entrega b){
     /*
-    Funcao que avalia se o pedido a tem maior prioridade que o pedido b, 
-    retornando 1 se sim e 0 se nao
+     * Compara dois pedidos para determinar qual possui maior precedencia 
+     (prioridade e desempate FIFO).
+     * Parametros: a (primeiro pedido) e b (segundo pedido).
+     * Retorno: 1 se 'a' sai antes de 'b', 0 caso contrario.
     */
     // Avalia as prioridades
     if(a.prioridade < b.prioridade) return 1;
@@ -44,9 +52,12 @@ int tem_maior_prioridade(Pedido_entrega a, Pedido_entrega b){
 
 
 void heap_troca(Pedido_entrega *vetor_pedidos, int tam, int ind_a, int ind_b){
-    /*
-    Funcao que realiza a troca entre dois pedidos no vetor da heap com base nos 
-    indices ind_a e ind_b
+    /*    
+     * Funcao que realiza a troca entre dois pedidos no vetor da heap com base 
+     nos indices ind_a e ind_b
+     * Parametros: vetor_pedidos (vetor de dados), tam (tamanho do vetor), ind_a 
+     e ind_b (indices a trocar).
+     * Retorno: nenhum (void).
     */
     // Verfica se os indices sao validos
     if(ind_a < 0 || ind_b < 0 || ind_a >= tam || ind_b >= tam) return;
@@ -59,8 +70,11 @@ void heap_troca(Pedido_entrega *vetor_pedidos, int tam, int ind_a, int ind_b){
 
 void heap_subir(Heap *pheap, int i){
     /*
-    Funcao que realiza o procedimento heapify-up de uma heap a partir do indice
-    i (o qual deve ser o indice do ultimo elemento do vetor da heap)
+     * Realiza o procedimento heapify-up a partir do indice i, restaurando a 
+     proipriedade de prioridade da arvore.
+     * Parametros: pheap (ponteiro para a estrutura Heap) e i (indice inicial do 
+     elemento).
+     * Retorno: nenhum (void).
     */
     int pai_i;
     while(i > 0){ // Condicao para evitar mexer com indice que nao existe (menor que 0)
@@ -79,8 +93,10 @@ void heap_subir(Heap *pheap, int i){
 
 void heap_descer(Heap *pheap, int i){
     /*
-    Funcao que realiza o procedimento heapify-down de uma heap a partir do 
-    indice i (o qual, numa remocao, deve ser da cabeca da heap, ou seja, 0)
+     * Realiza o procedimento heapify-down a partir do indice i, restaurando a 
+     proipriedade de prioridade da arvore.
+     * Parametros: pheap (ponteiro para a estrutura Heap) e i (indice inicial do elemento).
+     * Retorno: nenhum (void).
     */
     if(pheap->tamanho == 0){
         return;
@@ -112,8 +128,9 @@ void heap_descer(Heap *pheap, int i){
 
 int heap_inicializa(Heap *h, int capacidade){
     /*
-    Inicializa uma heap, alocando um valor inicial para o vetor e zerando o 
-    contador que controla a ordem de chegada e total de pedidos no vetor
+     * Inicializa a fila de prioridade alocando dinamicamente o vetor inicial de pedidos.
+     * Parametros: h (ponteiro para a Heap) e capacidade (capacidade inicial desejada).
+     * Retorno: 1 em caso de sucesso. Se a alocação falhar, sai do programa.
     */
     h->dados = malloc(sizeof(Pedido_entrega) * capacidade);
     verificar_alocacao(h->dados);
@@ -126,7 +143,9 @@ int heap_inicializa(Heap *h, int capacidade){
 
 void heap_destroi(Heap *h){
     /*
-    Libera a memoria de heap
+     * Libera toda a memoria alocada dinamicamente pelo vetor da heap.
+     * Parametros: h (ponteiro para a estrutura Heap).
+     * Retorno: nenhum (void).
     */
     // Protecao contra ponteiro nulo
     if(h == NULL) return;
@@ -141,7 +160,9 @@ void heap_destroi(Heap *h){
 
 int heap_insere(Heap *h, Pedido_entrega p){
     /*
-    Funcao que insere um novo elemento na fila
+     * Insere um novo pedido na fila mantendo a propriedade de prioridade (dobra a capacidade se necessario).
+     * Parametros: h (ponteiro para a Heap) e p (estrutura Pedido_entrega a ser inserida).
+     * Retorno: 1 em caso de sucesso, 0 em caso de falha. Se a alocacao falhar, sai do programa.
     */
     // Protecao para endereco invalido e para estouro de capacidade
     if(h == NULL || h->tamanho > h->capacidade){
@@ -170,7 +191,9 @@ int heap_insere(Heap *h, Pedido_entrega p){
 
 int heap_remove_prioritario(Heap *h, Pedido_entrega *removido){
     /*
-    Remove o elemento do inicio da fila (o prioritario)
+     * Remove o pedido de maior prioridade (raiz) e reorganiza a heap.
+     * Parametros: h (ponteiro para a Heap) e removido (ponteiro onde o pedido removido sera armazenado).
+     * Retorno: 1 em caso de sucesso, 0 se a fila estiver vazia.
     */
     // Protecao contra ponteiros nulos e fila vazia
     if(h == NULL || h->dados == NULL || h->tamanho == 0){
@@ -191,7 +214,9 @@ int heap_remove_prioritario(Heap *h, Pedido_entrega *removido){
 
 Pedido_entrega *heap_consulta_prioritario(Heap *h){
     /*
-    Funcao que retorna o primeiro elemento da fila (o prioritario)
+     * Consulta o pedido de maior prioridade no topo da fila sem remove-lo.
+     * Parametros: h (ponteiro para a estrutura Heap).
+     * Retorno: ponteiro para o primeiro elemento do vetor (indice 0), ou NULL se a fila estiver vazia.
     */
     if(h == NULL || h->tamanho == 0){
         return NULL;
@@ -202,8 +227,10 @@ Pedido_entrega *heap_consulta_prioritario(Heap *h){
 
 void heap_exibir(Heap *h){
     /*
-    Funcao que exibe na tela os pedidos pendentes na heap (exibe um vetor 
-    desordenado contanto que o elemento na posicao 0 seja o prioritario)
+     * Exibe na tela todos os pedidos pendentes no vetor da heap (exibe um vetor 
+     desordenado contanto que o elemento na posicao 0 seja o prioritario).
+     * Parametros: h (ponteiro para a estrutura Heap).
+     * Retorno: nenhum (void).
     */
     if(h == NULL || h->dados == NULL || h->tamanho == 0){
         printf("\nPonteiro invalido ou fila de pedidos pendentes vazia.");
@@ -231,8 +258,9 @@ void heap_exibir(Heap *h){
 
 int heap_existe_destino(Heap *h, int id_destino){
     /*
-    Funcao que varre o vetor da fila em do id de destino dos pedidos
-    retorna 1 se existe esse destino e 0 se nao
+     * Verifica se existe algum pedido pendente vinculado a um determinado ponto de entrega.
+     * Parametros: h (ponteiro para a Heap) e id_destino (codigo do ponto de entrega buscado).
+     * Retorno: 1 se encontrar ao menos um pedido com o destino, 0 caso contrario.
     */
     if(h == NULL || h->tamanho == 0){
         return 0;
