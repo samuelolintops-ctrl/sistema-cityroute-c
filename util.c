@@ -94,10 +94,10 @@ int mostra_menu(char **lista_opcoes, int tam_list){
     return: retorna um int definindo a opcao digitada pelo usuario.
     */
     int opc;
-    for(int i = 0; i < tam_list; i++){
+    for (int i = 0; i < tam_list; i++) {
         printf("\n%d. %s", i + 1, lista_opcoes[i]);
     }
-    opc = solicita_int("\nDigite sua opcao: ", 0, tam_list - 1);
+    opc = solicita_int("\nDigite sua opcao: ", 1, tam_list);
     return opc;
 }
 

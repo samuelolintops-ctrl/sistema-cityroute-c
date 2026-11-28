@@ -50,4 +50,16 @@ typedef struct heap{
     unsigned long proximo_ordem;
 } Heap;
 
+// Template ponteiro para função para as funções de ordenação por valor e codigo_rastreio
+typedef int (*ComparadorHistorico)(Historico *, Historico *, bool decrescente);
+
+
+// Consolidação dos entrypoints para estruturas de dados de armazenamento em memoria
+typedef struct sistema {
+    NoBST   *arvore_pontos_de_entrega;
+    Heap      *pedidos_de_entrega_pendentes;
+    Historico *pedidos_de_entrega_despachados;
+} Sistema;
+
+
 #endif // MODELOS_H_INCLUDED
