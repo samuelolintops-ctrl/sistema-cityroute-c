@@ -38,10 +38,25 @@ void liberar_historico(Historico *cabeca);
  */
 void imprimir_historico(Historico *cabeca);
 
+/*
+- Funcao: carregar_historico_bin
+- Complexidade temporal: O(n), pois lê cada um dos n registros do arquivo e insere em O(1)
+- Le os pedidos salvos de um arquivo binario e reconstroi a lista encadeada do historico
+ */
 Historico *carregar_historico_bin(Historico *cabeca, const char *nome_arquivo);
 
+/*
+- Funcao: salvar_historico_bin
+- Complexidade temporal: O(n), pois percorre todos os n nós da lista encadeada
+- Grava os pedidos do histórico em um arquivo binário
+ */
 int salvar_historico_bin(Historico *cabeca, const char *nome_arquivo);
 
+/*
+- Funcao: salvar_historico_txt
+- Complexidade Temporal: O(n), pois percorre cada um dos n nós da lista uma única vez
+- Salva todos os pedidos da lista encadeada do histórico em um arquivo de texto
+ */
 int salvar_historico_txt(Historico *cabeca, const char *nome_arquivo);
 
 #endif 
