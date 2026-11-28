@@ -8,7 +8,7 @@
 - Complexidade Temporal: O(1) pior caso
 - Insere um pedido processado no inicio da lista encadeada.
  */
-Historico *registrar_pedido_processado(Historico *cabeca, Pedido p);
+Historico *registrar_pedido_processado(Historico *cabeca, Pedido *p);
 
 /*
 - Funcao: consultar_historico
@@ -37,5 +37,11 @@ void liberar_historico(Historico *cabeca);
 - Imprime os detalhes (rastreio, valor, peso e prioridade) de um unico pedido processado recebido por parametro.
  */
 void imprimir_historico(Historico *cabeca);
+
+Historico *carregar_historico_bin(Historico *cabeca, const char *nome_arquivo);
+
+int salvar_historico_bin(Historico *cabeca, const char *nome_arquivo);
+
+int salvar_historico_txt(Historico *cabeca, const char *nome_arquivo);
 
 #endif 
