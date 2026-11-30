@@ -9,13 +9,15 @@
 - Parâmetros: ponteiro para o início da lista (cabeca) e o Pedido_entrega a ser registrado.
 - Retorno: ponteiro para o novo início da lista encadeada (nova_cabeca).
 */
-Historico *registrar_pedido_processado(Historico *cabeca, Pedido_entrega *p){
+Historico *registrar_pedido_processado(Historico *cabeca, Pedido_entrega *p) {
+    if (p == NULL) {
+        return cabeca;
+    }
     Historico *nova_cabeca = (Historico *) malloc(sizeof(Historico));
     verificar_alocacao(nova_cabeca);
     nova_cabeca->dados_pedidos = p;
     nova_cabeca->prox = cabeca;
     return nova_cabeca;
-
 }
 
 /*
@@ -25,9 +27,9 @@ Historico *registrar_pedido_processado(Historico *cabeca, Pedido_entrega *p){
 */
 void consultar_historico(Historico *cabeca){
     if (cabeca == NULL){
-        printf("Nao ha pedidos registrado no historico de despacho.\n");
+        printf("Nao há pedidos registrado no histórico de despacho.\n");
     }else{
-        while (cabeca != NULL){
+        while(cabeca != NULL){
             imprimir_historico(cabeca);
             cabeca = cabeca->prox;
         }
@@ -39,16 +41,18 @@ void consultar_historico(Historico *cabeca){
 - Parâmetros: ponteiro para o início da lista (cabeca) e o código de rastreio (cod_rastreio) a ser buscado.
 - Retorno: ponteiro para o nó encontrado, ou NULL caso o pedido não esteja no histórico.
 */
-Historico *consultar_pedido_historico(Historico *cabeca, int cod_rastreio){
-    while (cabeca != NULL || cabeca->dados_pedidos->cod_rastreio != cod_rastreio){
+Historico *consultar_pedido_historico(Historico *cabeca, int cod_rastreio) {
+    while (cabeca != NULL && cabeca->dados_pedidos->cod_rastreio != cod_rastreio) {
         cabeca = cabeca->prox;
     }
 
-    if (cabeca == NULL){
+    if (cabeca == NULL) {
         printf("Pedido nao registrado no historico de despacho.\n");
-    }else{
-        imprimir_historico(cabeca);
+        return NULL;
     }
+
+    imprimir_historico(cabeca);
+    return cabeca;
 }
 
 /*
@@ -56,10 +60,13 @@ Historico *consultar_pedido_historico(Historico *cabeca, int cod_rastreio){
 - Parâmetros: ponteiro para o nó do histórico (cabeca) a ser exibido.
 - Retorno: nenhum (void).
 */
-void imprimir_historico(Historico *cabeca){
+void imprimir_historico(Historico *cabeca) {
+    if (cabeca == NULL || cabeca->dados_pedidos == NULL) {
+        return;
+    }
     printf("Codigo de rastreio: %d\n", cabeca->dados_pedidos->cod_rastreio);
-    printf("Valor do pedido: %f\n", cabeca->dados_pedidos->valor);
-    printf("Peso do pacote: %f\n", cabeca->dados_pedidos->peso_pacote);
+    printf("Valor do pedido: %.2f\n", cabeca->dados_pedidos->valor);
+    printf("Peso do pacote: %.2f\n", cabeca->dados_pedidos->peso_pacote);
     printf("Prioridade do pedido: %d\n", cabeca->dados_pedidos->prioridade);
 }
 
@@ -68,11 +75,12 @@ void imprimir_historico(Historico *cabeca){
 - Parâmetros: ponteiro para o início da lista encadeada (cabeca).
 - Retorno: nenhum (void).
 */
-void liberar_historico(Historico *cabeca){
+void liberar_historico(Historico *cabeca) {
     Historico *aux;
     while (cabeca != NULL) {
         aux = cabeca;
         cabeca = cabeca->prox;
+        free(aux->dados_pedidos);
         free(aux);
     }
 }
@@ -82,17 +90,21 @@ void liberar_historico(Historico *cabeca){
 - Parâmetros: ponteiro para o início da lista atual (cabeca) e o nome do arquivo.
 - Retorno: ponteiro para a nova cabeça da lista carregada.
 */
-Historico *carregar_historico_bin(Historico *cabeca, const char *nome_arquivo){
+Historico *carregar_historico_bin(Historico *cabeca, const char *nome_arquivo) {
     FILE *arq = fopen(nome_arquivo, "rb");
     if (arq == NULL) {
-        // Se o arquivo ainda nao existe na primeira execucao, apenas retorna a lista atual
         return cabeca;
     }
 
-    Pedido_entrega pedido_lido;
+    while (1) {
+        Pedido_entrega *pedido_lido = (Pedido_entrega *) malloc(sizeof(Pedido_entrega));
+        verificar_alocacao(pedido_lido);
 
-    // Le bloco a bloco do tamanho de Pedido_entrega enquanto houver registros no arquivo
-    while (fread(&pedido_lido, sizeof(Pedido_entrega), 1, arq) == 1) {
+        if (fread(pedido_lido, sizeof(Pedido_entrega), 1, arq) != 1) {
+            free(pedido_lido);
+            break;
+        }
+
         cabeca = registrar_pedido_processado(cabeca, pedido_lido);
     }
 

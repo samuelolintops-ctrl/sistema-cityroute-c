@@ -1,6 +1,8 @@
 #ifndef MODELOS_H_INCLUDED
 #define MODELOS_H_INCLUDED
 
+#include <stdbool.h>
+
 #define TAM_NOME_LOCAL 81
 
 // Constantes para niveis de prioridade

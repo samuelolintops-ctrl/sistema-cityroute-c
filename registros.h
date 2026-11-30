@@ -8,7 +8,7 @@
 - Complexidade Temporal: O(1) pior caso
 - Insere um pedido processado no inicio da lista encadeada.
  */
-Historico *registrar_pedido_processado(Historico *cabeca, Pedido *p);
+Historico *registrar_pedido_processado(Historico *cabeca, Pedido_entrega *p);
 
 /*
 - Funcao: consultar_historico
