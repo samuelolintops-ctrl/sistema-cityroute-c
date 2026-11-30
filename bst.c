@@ -9,7 +9,7 @@
  */
 
 int altura(NoBST* raiz){
-    /*
+     /*
      * Calcula recursivamente a altura de um no na arvore binaria.
      * Parametros: raiz (ponteiro para o no atual da arvore NoBST).
      * Retorno: inteiro representando a altura do no (-1 se o no for nulo).
@@ -23,15 +23,16 @@ int altura(NoBST* raiz){
     int alt_esq = altura(raiz->esq);
     int alt_dir = altura(raiz->dir);
     return (alt_esq > alt_dir ? alt_esq : alt_dir) + 1;
+
 }
 
 
-int fator_de_Balanceamento(NoBST* raiz){
-    /*
-     * Calcula o fator de balanceamento (FB) de um no a partir da diferenca de altura dos filhos.
-     * Parametros: raiz (ponteiro para o no da arvore NoBST a ser avaliado).
-     * Retorno: inteiro com o valor do FB (0 se o no for nulo).
-     */
+int fator_de_Balanceamento(NoBST* raiz){ // DUVIDAS
+   /*
+    * Calcula o fator de balanceamento (FB) de um no a partir da diferenca de altura dos filhos.
+    * Parametros: raiz (ponteiro para o no da arvore NoBST a ser avaliado).
+    * Retorno: inteiro com o valor do FB (0 se o no for nulo).
+    */
     // Protecao para no nulo
     if (raiz == NULL){
         return 0;
@@ -50,6 +51,7 @@ NoBST* rotacao_esquerda(NoBST* raiz){
     if (raiz == NULL || raiz->dir == NULL) {
         return raiz;
     }
+
     /*
     Salva o filho direito como nova raiz da subarvore
     Preserva a subarvore esquerda da nova raiz para reanexa-la
@@ -75,6 +77,7 @@ NoBST* rotacao_direita(NoBST* raiz){
     if (raiz == NULL || raiz->dir == NULL) {
         return raiz;
     }
+
     /*
     Salva o filho esquerdo como nova raiz da subarvore
     Preserva a subarvore direita da nova raiz para reanexa-la
@@ -87,10 +90,10 @@ NoBST* rotacao_direita(NoBST* raiz){
     raiz->esq = subarvore_temp;
 
     return nova_raiz;
-}
 
+}
 NoBST* balancear_NoBST(NoBST* raiz){
-    /*
+   /*
      * Verifica o fator de balanceamento do no e aplica rotacoes simples ou duplas (AVL).
      * Parametros: raiz (ponteiro para o no da arvore NoBST a ser balanceado).
      * Retorno: ponteiro para a raiz da subarvore devidamente balanceada.
@@ -102,18 +105,18 @@ NoBST* balancear_NoBST(NoBST* raiz){
 
     int fb = fator_de_Balanceamento(raiz);
 
-    // Desbalanceado para esquerda (rotacao a direita - simples ou dupla)
+    // Desbalanceado para esquerda (rotaçao á direita - simples ou dupla)
     if (fb > 1) {
-        // Caso seja dupla (Esquerda-Direita)
+        // Caso seja dupla
         if (fator_de_Balanceamento(raiz->esq) < 0) {
             raiz->esq = rotacao_esquerda(raiz->esq);
         }
         return rotacao_direita(raiz);
     }
 
-    // Desbalanceado para direita (rotacao a esquerda - simples ou dupla)
+     // Desbalanceado para direita (rotaçao á esquerda - simples ou dupla)
     if (fb < -1) {
-        // Caso seja dupla (Direita-Esquerda)
+        // Caso seja dupla
         if (fator_de_Balanceamento(raiz->dir) > 0) {
             raiz->dir = rotacao_direita(raiz->dir);
         }
@@ -121,18 +124,20 @@ NoBST* balancear_NoBST(NoBST* raiz){
     }
 
     return raiz;
+
 }
 
 
 
 NoBST* cadastrar_ponto(NoBST* raiz, int id_ponto, char nome_local[TAM_NOME_LOCAL], double latitude, double longitude){
+   
     /*
      * Insere um novo ponto de entrega na arvore sem permitir IDs duplicados e rebalanceia a estrutura.
      * Parametros: raiz (ponteiro para a raiz da arvore), id_ponto (codigo unico), nome_local (nome do local), latitude e longitude (coordenadas).
      * Retorno: ponteiro para a raiz atualizada da arvore NoBST.
      */
     // Caso a arvore esteja vazia, aloca e inicializa o novo no
-    if (raiz == NULL) {
+     if (raiz == NULL) {
         NoBST* novo = (NoBST*) malloc(sizeof(NoBST));
         verificar_alocacao(novo);
 
@@ -145,9 +150,9 @@ NoBST* cadastrar_ponto(NoBST* raiz, int id_ponto, char nome_local[TAM_NOME_LOCAL
         novo->esq = NULL;
         novo->dir = NULL;
         return novo;
-    }
+}
 
-    // Procura na arvore se ja existe um no com esse id_ponto e desce para a subarvore correspondente
+//  procura na arvore se ja existe um nó com esse id_ponto que quer cadastrar 
     if (id_ponto < raiz->dados.id_ponto) {
         raiz->esq = cadastrar_ponto(raiz->esq, id_ponto, nome_local, latitude, longitude);
     } else if (id_ponto > raiz->dados.id_ponto) {
@@ -158,7 +163,7 @@ NoBST* cadastrar_ponto(NoBST* raiz, int id_ponto, char nome_local[TAM_NOME_LOCAL
         return raiz;
     }
 
-    // Apos a adicao ele realiza o possivel balanceamento que retornara a nova raiz
+    // Após a adicao ele realiza o possivel balanceamento que retornara a nova raiz
     return balancear_NoBST(raiz); 
 }
 
@@ -171,7 +176,7 @@ NoBST* buscar_ponto (NoBST* raiz, int id_ponto){
      * Retorno: ponteiro para o no encontrado ou NULL caso nao exista na arvore.
      */
     // Caso base: arvore vazia ou fim da busca sem encontrar o elemento
-    if (raiz == NULL) {
+     if (raiz == NULL) {
         return NULL;
     }
 
@@ -180,7 +185,7 @@ NoBST* buscar_ponto (NoBST* raiz, int id_ponto){
         return raiz;
     }
 
-    // Recursao que vai dividindo a arvore e descartando metade sempre
+    //Recursao que vai dividindo a arvore e descartando metade sempre
     if (id_ponto < raiz->dados.id_ponto) {
         return buscar_ponto(raiz->esq, id_ponto); 
     } else {
@@ -231,7 +236,7 @@ NoBST* minimo_ponto(NoBST* raiz){
 
 
 NoBST* remover_ponto(NoBST* raiz, int id_ponto){
-    /*
+   /*
      * Remove um ponto de entrega da arvore tratando os casos de folha, 1 filho e 2 filhos, e rebalanceia.
      * Parametros: raiz (ponteiro para a raiz da arvore NoBST) e id_ponto (codigo do ponto a ser excluido).
      * Retorno: ponteiro para a raiz atualizada da arvore (ou NULL se ficar vazia).
@@ -271,7 +276,6 @@ NoBST* remover_ponto(NoBST* raiz, int id_ponto){
         raiz->dir = remover_ponto(raiz->dir, sucessor->dados.id_ponto);
     }
 
-    // Rebalanceia a arvore na volta da recursao
     return balancear_NoBST(raiz);
 }
 
