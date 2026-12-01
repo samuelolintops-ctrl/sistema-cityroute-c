@@ -26,4 +26,11 @@ void menu_pedidos(Sistema *sys);
  */
 void menu_historico(Sistema *sys);
 
+/*
+- Funcao: menu_relatorio
+- Complexidade Temporal: O(1) para exibicao do menu (varia conforme a operacao escolhida)
+- Exibe e gerencia o submenu de relatorios, ordenacao, benchmark e carga inicial.
+ */
+void menu_relatorio(Sistema *sys);
+
 #endif

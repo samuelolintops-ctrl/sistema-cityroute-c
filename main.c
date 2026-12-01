@@ -56,8 +56,7 @@ int main(void) {
                 break;
             case 4:
                 limpa_tela();
-                printf("Modulo de relatorios ordenados ainda nao integrado.\n");
-                espera_enter();
+                menu_relatorio(&sys);
                 break;
             case 5:
                 limpa_tela();

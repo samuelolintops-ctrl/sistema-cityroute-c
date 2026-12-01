@@ -5,6 +5,7 @@
 #include "heap.h"
 #include "bst.h"
 #include "registros.h"
+#include "relatorio_ordenacao.h"
 
 #define CAPACIDADE_INICIAL_HEAP 16
 
@@ -256,3 +257,104 @@ void menu_historico(Sistema *sys) {
  *  MENU MODULO 4 - Relatorios, ordenacao, benchmark e carga de dados
  * -----------------------------------------------------------------------------
  */
+/* Submenus de criterio e ordem, usados pelo relatorio (RF11) e pelo benchmark (RF12).
+   Retorna false se o usuario escolheu "Voltar" em qualquer um deles. */
+static bool escolher_criterio_e_ordem(ComparadorHistorico *criterio, bool *decrescente) {
+    char *opcoes_criterio[] = { "Codigo de rastreio", "Valor do pedido", "Voltar" };
+    char *opcoes_ordem[]    = { "Crescente", "Decrescente", "Voltar" };
+
+    limpa_tela();
+    printf("--- Criterio de ordenacao ---\n");
+    int opc = mostra_menu(opcoes_criterio, 3);
+    if (opc == 3) return false;
+    *criterio = (opc == 1) ? comparar_por_cod_rastreio : comparar_por_valor;
+
+    limpa_tela();
+    printf("--- Sentido da ordenacao ---\n");
+    opc = mostra_menu(opcoes_ordem, 3);
+    if (opc == 3) return false;
+    *decrescente = (opc == 2);
+    return true;
+}
+
+/* RF11: relatorio do historico ordenado (a ordenacao e feita numa copia). */
+static void relatorio_ordenado(Sistema *sys) {
+    if (sys->pedidos_de_entrega_despachados == NULL) {
+        printf("Nao ha pedidos no historico de despacho.\n"
+               "Despache pedidos ou use a Carga Inicial Automatizada.\n");
+        espera_enter();
+        return;
+    }
+
+    ComparadorHistorico criterio;
+    bool decrescente;
+    if (!escolher_criterio_e_ordem(&criterio, &decrescente)) return;
+
+    char *opcoes_algoritmo[] = { "Merge Sort", "Insertion Sort", "Voltar" };
+    limpa_tela();
+    printf("--- Algoritmo de ordenacao ---\n");
+    int opc = mostra_menu(opcoes_algoritmo, 3);
+    if (opc == 3) return;
+
+    limpa_tela();
+    gerar_relatorio_ordenado(sys->pedidos_de_entrega_despachados, criterio, decrescente,
+                             (AlgoritmoOrdenacao)opc);
+    espera_enter();
+}
+
+/* RF12: Merge Sort x Insertion Sort com N = 100, 1.000 e 10.000. */
+static void comparar_algoritmos_menu(void) {
+    ComparadorHistorico criterio;
+    bool decrescente;
+    if (!escolher_criterio_e_ordem(&criterio, &decrescente)) return;
+
+    limpa_tela();
+    printf("Executando (o Insertion Sort com N = 10000 pode levar alguns segundos)...\n\n");
+    comparar_algoritmos(criterio, decrescente);
+    espera_enter();
+}
+
+/* RF13: popula pontos, pedidos pendentes e historico com dados aleatorios. */
+static void carga_inicial_menu(Sistema *sys) {
+    carga_inicial_do_programa(sys);
+    espera_enter();
+}
+
+/*
+- Exibe e gerencia o submenu de relatorios, ordenacao, benchmark e carga de dados.
+- Parâmetros: ponteiro para a estrutura principal do sistema (sys).
+- Retorno: nenhum (void).
+*/
+void menu_relatorio(Sistema *sys) {
+    char *opcoes[] = {
+        "Relatorio Ordenado",
+        "Comparar Algoritmos de Ordenacao",
+        "Carga Inicial Automatizada",
+        "Sair"
+    };
+    int opc;
+
+    do {
+        limpa_tela();
+        printf("=== MENU RELATORIO ===\n");
+        opc = mostra_menu(opcoes, 4);
+        limpa_tela();
+
+        switch (opc) {
+            case 1:
+                relatorio_ordenado(sys);
+                break;
+
+            case 2:
+                comparar_algoritmos_menu();
+                break;
+
+            case 3:
+                carga_inicial_menu(sys);
+                break;
+
+            case 4:
+                break;
+        }
+    } while (opc != 4);
+}
