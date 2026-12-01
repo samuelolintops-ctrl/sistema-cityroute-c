@@ -16,22 +16,6 @@
 #define ARQ_HISTORICO_TXT "historico.txt"
 #define CAPACIDADE_INICIAL_HEAP 16
 
-// Auxiliar para leitura validada de coordenadas (double)
-static double solicita_double(const char *mensagem, double min, double max) {
-    double valor;
-    int valido;
-    while (1) {
-        printf("\n%s", mensagem);
-        valido = scanf("%lf", &valor);
-        limpa_buffer();
-        if (valido == 1 && valor >= min && valor <= max) {
-            return valor;
-        }
-        printf("\nValor invalido! Digite um numero entre %.2f e %.2f.", min, max);
-        espera_enter();
-    }
-}
-
 // 2º Menu: Ponto de Entrega
 static void menu_ponto_entrega(Sistema *sys) {
     char *opcoes[] = {
