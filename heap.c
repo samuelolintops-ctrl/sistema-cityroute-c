@@ -216,13 +216,31 @@ int heap_remove_prioritario(Heap *h, Pedido_entrega *removido){
 }
 
 
+void exibe_pedido(Pedido_entrega p){
+    /*
+     * Exibe na tela todos os dados formatados de um pedido de entrega.
+     * Parametros: p (estrutura Pedido_entrega contendo os dados a serem exibidos).
+     * Retorno: nenhum (void).
+    */
+        printf("\nCodigo de rastreio: %d", p.cod_rastreio);
+        printf("\nPrioridade: ");
+        if(p.prioridade == PRIORIDADE_CONVENCIONAL) printf("CONVENCIONAL");
+        else if(p.prioridade == PRIORIDADE_EXPRESSA) printf("EXPRESSA");
+        else if(p.prioridade == PRIORIDADE_VIP) printf("VIP");
+        printf("\nOrdem de chegada: %lu", p.ordem_chegada);
+        printf("\nPeso do pacote (kg): %.2f", p.peso_pacote);
+        printf("\nId do destino: %d", p.id_destino);
+        printf("\nValor: RS %.2f\n\n", p.valor);
+}
+
+
 Pedido_entrega *heap_consulta_prioritario(Heap *h){
     /*
      * Consulta o pedido de maior prioridade no topo da fila sem remove-lo.
      * Parametros: h (ponteiro para a estrutura Heap).
      * Retorno: ponteiro para o primeiro elemento do vetor (indice 0), ou NULL se a fila estiver vazia.
     */
-    if(h == NULL || h->tamanho == 0){
+    if(h == NULL|| h->dados == NULL || h->tamanho == 0){
         return NULL;
     }
     return h->dados;
@@ -237,8 +255,7 @@ void heap_exibir(Heap *h){
      * Retorno: nenhum (void).
     */
     if(h == NULL || h->dados == NULL || h->tamanho == 0){
-        printf("\nPonteiro invalido ou fila de pedidos pendentes vazia.");
-        espera_enter();
+        printf("\nFila de pedidos pendentes vazia.\n");
         return;
     }
     int i;
@@ -246,17 +263,8 @@ void heap_exibir(Heap *h){
         if(i == 0){
             printf("\n >> Pedido prioritario: <<");
         }
-        printf("\nCodigo de rastreio: %d", h->dados[i].cod_rastreio);
-        printf("\nPrioridade: ");
-        if(h->dados[i].prioridade == PRIORIDADE_CONVENCIONAL) printf("CONVENCIONAL");
-        else if(h->dados[i].prioridade == PRIORIDADE_EXPRESSA) printf("EXPRESSA");
-        else if(h->dados[i].prioridade == PRIORIDADE_VIP) printf("VIP");
-        printf("\nOrdem de chegada: %lu", h->dados[i].ordem_chegada);
-        printf("\nPeso do pacote (kg): %.2f", h->dados[i].peso_pacote);
-        printf("\nId do destino: %d", h->dados[i].id_destino);
-        printf("\nValor: RS %.2f\n\n", h->dados[i].valor);
+        exibe_pedido(h->dados[i]);
     }
-    return;
 }
 
 

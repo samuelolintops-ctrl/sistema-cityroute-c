@@ -130,7 +130,7 @@ void menu_pedidos(Sistema *sys) {
     int qtd_opcoes = sizeof(opcoes) / sizeof(opcoes[0]);
     int opc;
 
-    do {
+    do{
         limpa_tela();
         printf("=== MENU PEDIDOS ===\n");
         opc = mostra_menu(opcoes, qtd_opcoes);
@@ -182,14 +182,23 @@ void menu_pedidos(Sistema *sys) {
                 espera_enter();
                 break;
             }
-
             case 3: {
+                Pedido_entrega *prox = heap_consulta_prioritario(sys->pedidos_de_entrega_pendentes);
+                if (prox != NULL) {
+                    printf("=== PROXIMO PEDIDO PRIORITARIO ===");
+                    exibe_pedido(*prox);
+                } else {
+                    printf("\nNao ha pedidos pendentes na fila.\n");
+                }
+                espera_enter();
+                break;
+            }
+            case 4: {
                 heap_exibir(sys->pedidos_de_entrega_pendentes);
                 espera_enter();
                 break;
             }
-
-            case 4: { // Perfil ADM
+            case 5: { // Perfil ADM
                 if (sys->pedidos_de_entrega_pendentes->tamanho == 0) {
                     printf("A fila de pedidos ja esta vazia.\n");
                 } else {
@@ -213,10 +222,10 @@ void menu_pedidos(Sistema *sys) {
                 break;
             }
 
-            case 5:
+            case 6:
                 break;
         }
-    } while (opc != 5);
+    } while (opc != 6);
 }
 
 /*
