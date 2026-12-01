@@ -1,3 +1,6 @@
+# Enunciado do projeto
+*.pdf
+
 # Arquivos de persistencia do sistema
 *.bin
 *.txt

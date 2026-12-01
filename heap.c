@@ -132,7 +132,7 @@ int heap_inicializa(Heap *h, int capacidade){
      * Parametros: h (ponteiro para a Heap) e capacidade (capacidade inicial desejada).
      * Retorno: 1 em caso de sucesso. Se a alocação falhar, sai do programa.
     */
-    if(h == NULL || capacidade <= 0){
+    if(h == NULL || capacidade < 1){
         return 0;
     }
     h->dados = malloc(sizeof(Pedido_entrega) * capacidade);

@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <limits.h>
 #include "menu.h"
 
 #define CAPACIDADE_INICIAL_HEAP 16
@@ -18,17 +19,18 @@ void menu_ponto_entrega(Sistema *sys) {
         "Liberar Todos os Pontos de Entrega",
         "Sair"
     };
+    int qtd_opcoes = sizeof(opcoes) / sizeof(opcoes[0]);
     int opc;
 
-    do {
+    do{
         limpa_tela();
         printf("=== MENU PONTO DE ENTREGA ===\n");
-        opc = mostra_menu(opcoes, 6);
+        opc = mostra_menu(opcoes, qtd_opcoes);
         limpa_tela();
 
         switch (opc) {
             case 1: {
-                int id = solicita_int("ID do ponto de entrega: ", 1, 999999);
+                int id = solicita_int("ID do ponto de entrega: ", 1, INT_MAX);
                 if (buscar_ponto(sys->arvore_pontos_de_entrega, id) != NULL) {
                     printf("\nErro: Ja existe um ponto cadastrado com o ID %d.\n", id);
                 } else {
@@ -47,7 +49,7 @@ void menu_ponto_entrega(Sistema *sys) {
             }
 
             case 2: {
-                int id = solicita_int("ID do ponto para busca: ", 1, 999999);
+                int id = solicita_int("ID do ponto para busca: ", 1, INT_MAX);
                 NoBST *encontrado = buscar_ponto(sys->arvore_pontos_de_entrega, id);
                 if (encontrado != NULL) {
                     printf("\nPonto encontrado:\n");
@@ -74,7 +76,7 @@ void menu_ponto_entrega(Sistema *sys) {
             }
 
             case 4: {
-                int id = solicita_int("ID do ponto a excluir: ", 1, 999999);
+                int id = solicita_int("ID do ponto a excluir: ", 1, INT_MAX);
                 if (buscar_ponto(sys->arvore_pontos_de_entrega, id) == NULL) {
                     printf("\nPonto de entrega nao encontrado.\n");
                 } else if (heap_existe_destino(sys->pedidos_de_entrega_pendentes, id)) {
@@ -120,36 +122,43 @@ void menu_pedidos(Sistema *sys) {
     char *opcoes[] = {
         "Inserir Novo Pedido",
         "Despachar Pedido Prioritario",
+        "Consultar Proximo Pedido",
         "Visualizar Pedidos na Fila",
         "Liberar Todos os Pedidos de Entrega",
         "Sair"
     };
+    int qtd_opcoes = sizeof(opcoes) / sizeof(opcoes[0]);
     int opc;
 
     do {
         limpa_tela();
         printf("=== MENU PEDIDOS ===\n");
-        opc = mostra_menu(opcoes, 5);
+        opc = mostra_menu(opcoes, qtd_opcoes);
         limpa_tela();
 
         switch (opc) {
             case 1: {
-                int id_dest = solicita_int("ID do ponto de destino: ", 1, 999999);
+                int id_dest = solicita_int("ID do ponto de destino: ", 1, INT_MAX);
                 if (buscar_ponto(sys->arvore_pontos_de_entrega, id_dest) == NULL) {
                     printf("\nErro: O ponto de destino %d nao esta cadastrado.\n", id_dest);
                 } else {
                     Pedido_entrega novo;
                     novo.id_destino = id_dest;
-                    novo.cod_rastreio = solicita_int("\nCodigo de rastreio: ", 1, 9999999);
-                    int prio = solicita_int("\nPrioridade (1-Expressa, 2-VIP, 3-Convencional): ", 1, 3);
-                    novo.prioridade = (Prioridade) prio;
-                    novo.peso_pacote = solicita_float("Peso do pacote (kg): ", 0, 10000);
-                    novo.valor = solicita_float("Valor do pedido (R$): ", 0, 1000000);
 
-                    if (heap_insere(sys->pedidos_de_entrega_pendentes, novo)) {
-                        printf("\nPedido %d inserido na fila de prioridade!\n", novo.cod_rastreio);
+                    novo.cod_rastreio = solicita_int("Codigo de rastreio: ", 1, INT_MAX);
+                    if (heap_existe_codigo(sys->pedidos_de_entrega_pendentes, novo.cod_rastreio)) {
+                        printf("\nErro: O codigo de rastreio %d ja possui pedido vinculado.\n", novo.cod_rastreio);
                     } else {
-                        printf("\nErro ao inserir pedido na fila.\n");
+                        int prio = solicita_int("Prioridade (1-Expressa, 2-VIP, 3-Convencional): ", 1, 3);
+                        novo.prioridade = (Prioridade) prio;
+                        novo.peso_pacote = solicita_float("Peso do pacote (kg): ", 0.01f, 10000.0f);
+                        novo.valor = solicita_float("Valor do pedido (R$): ", 0.0f, 1000000.0f);
+
+                        if (heap_insere(sys->pedidos_de_entrega_pendentes, novo)) {
+                            printf("\nPedido %d inserido na fila de prioridade!\n", novo.cod_rastreio);
+                        } else {
+                            printf("\nErro ao inserir pedido na fila.\n");
+                        }                        
                     }
                 }
                 espera_enter();
@@ -221,12 +230,13 @@ void menu_historico(Sistema *sys) {
         "Consultar Pedido por id",
         "Sair"
     };
+    int qtd_opcoes = sizeof(opcoes) / sizeof(opcoes[0]);
     int opc;
 
     do {
         limpa_tela();
         printf("=== MENU HISTORICO ===\n");
-        opc = mostra_menu(opcoes, 3);
+        opc = mostra_menu(opcoes, qtd_opcoes);
         limpa_tela();
 
         switch (opc) {
@@ -236,7 +246,7 @@ void menu_historico(Sistema *sys) {
                 break;
 
             case 2: {
-                int cod_rastreio = solicita_int("Informe o codigo de rastreio do pedido: ", 1, 9999999);
+                int cod_rastreio = solicita_int("Informe o codigo de rastreio do pedido: ", 1, INT_MAX);
                 consultar_pedido_historico(sys->pedidos_de_entrega_despachados, cod_rastreio);
                 espera_enter();
                 break;
