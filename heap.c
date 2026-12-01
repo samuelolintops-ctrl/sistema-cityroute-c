@@ -60,8 +60,9 @@ e ind_b (indices a trocar).
 - Retorno: nenhum (void).
 */
 void heap_troca(Pedido_entrega *vetor_pedidos, int tam, int ind_a, int ind_b){
-    // Verifica se os indices sao validos
-    if(vetor_pedidos == NULL || ind_a < 0 || ind_b < 0 || ind_a >= tam || ind_b >= tam) return;
+    // Verifica se o ponteiro e os indices sao validos
+    if(vetor_pedidos == NULL || tam <= 0 || ind_a < 0 || ind_b < 0 || ind_a >= tam || ind_b >= tam) return;
+    
     // Realiza a troca
     Pedido_entrega aux = vetor_pedidos[ind_a];
     vetor_pedidos[ind_a] = vetor_pedidos[ind_b];
@@ -77,10 +78,11 @@ elemento).
 - Retorno: nenhum (void).
 */
 void heap_subir(Heap *pheap, int i){
-    // Protecao contra ponteiros nulos
-    if(pheap == NULL || pheap->dados == NULL || pheap->tamanho == 0) return;
+    // Protecao contra ponteiros nulos, fila vazia ou indice fora dos limites
+    if(pheap == NULL || pheap->dados == NULL || pheap->tamanho <= 0 || i < 0 || i >= pheap->tamanho) return;
+    
     int pai_i;
-    while(i > 0){ // Condicao para evitar mexer com indice que nao existe (menor que 0)
+    while(i > 0){
         pai_i = pai(i);
         if(tem_maior_prioridade(pheap->dados[i], pheap->dados[pai_i])){
             heap_troca(pheap->dados, pheap->tamanho, i, pai_i);
@@ -101,7 +103,7 @@ propriedade de prioridade da arvore.
 - Retorno: nenhum (void).
 */
 void heap_descer(Heap *pheap, int i){
-    if(pheap == NULL || pheap->dados == NULL || pheap->tamanho == 0){
+    if(pheap == NULL || pheap->dados == NULL || pheap->tamanho <= 0 || i < 0 || i >= pheap->tamanho){
         return;
     }
     int filho_esq, filho_dir, maior_filho;
