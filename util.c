@@ -6,11 +6,13 @@
 
 // Funcao de limpar a tela do terminal. Portatil para Windows, Linux e Mac.
 void limpa_tela(void){
+    int ret;
     #ifdef _WIN32 // Windows
-        system("cls");
+        ret = system("cls");
     #else // Linux e Mac
-        system("clear");
+        ret = system("clear");
     #endif
+    (void)ret;
 }
 
 
