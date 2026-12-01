@@ -29,7 +29,6 @@ int filho_esquerdo(int i){
 - Parametros: i (indice do elemento atual).
 - Retorno: indice inteiro correspondente ao filho direito.
 */
-
 int filho_direito(int i){
     return 2 * i + 2;
 }
