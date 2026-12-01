@@ -137,10 +137,18 @@ bool historico_esta_ordenado(Historico *cabeca, ComparadorHistorico comparar, bo
  *  3. RF11 - RELATORIO ORDENADO
  * ========================================================================== */
 
+
 typedef enum {
     ALGORITMO_MERGE_SORT = 1,
     ALGORITMO_INSERTION_SORT = 2
 } AlgoritmoOrdenacao;
+
+/* Aloca um no que aponta para 'p' e para 'prox'. */
+Historico *criar_no(Pedido_entrega *p, Historico *prox);
+void anexar_no_final(Historico **cabeca, Historico **cauda, Pedido_entrega *p);
+Historico *copiar_historico(const Historico *original);
+Pedido_entrega *duplicar_pedido(const Pedido_entrega *original);
+
 
 /*
  * Funcao: ordenar_historico_merge_sort

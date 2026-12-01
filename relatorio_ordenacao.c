@@ -15,6 +15,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <time.h>
 #include "relatorio_ordenacao.h"
 #include "bst.h"
@@ -222,6 +223,48 @@ bool historico_esta_ordenado(Historico *cabeca, ComparadorHistorico comparar, bo
 /* =============================================================================
  *  3. RF11 - RELATORIO ORDENADO
  * ========================================================================== */
+
+ /* Aloca um no que aponta para 'p' e para 'prox'. */
+Historico *criar_no(Pedido_entrega *p, Historico *prox) {
+    Historico *no = (Historico *) malloc(sizeof(Historico));
+    verificar_alocacao(no);
+    no->dados_pedidos = p;
+    no->prox = prox;
+    return no;
+}
+
+ /* Anexa um novo no ao final de uma lista mantida por (cabeca, cauda). O(1). */
+void anexar_no_final(Historico **cabeca, Historico **cauda, Pedido_entrega *p) {
+    Historico *no = criar_no(p, NULL);
+    if (*cauda == NULL) {
+        *cabeca = no;
+    } else {
+        (*cauda)->prox = no;
+    }
+    *cauda = no;
+}
+
+Historico *copiar_historico(const Historico *original) {
+    Historico *copia = NULL;
+    Historico *cauda = NULL;
+
+    for (const Historico *atual = original; atual != NULL; atual = atual->prox) {
+        if (atual->dados_pedidos != NULL) {
+            anexar_no_final(&copia, &cauda, duplicar_pedido(atual->dados_pedidos));
+        }
+    }
+    return copia;
+}
+
+Pedido_entrega *duplicar_pedido(const Pedido_entrega *original) {
+    if (original == NULL) {
+        return NULL;
+    }
+    Pedido_entrega *copia = (Pedido_entrega *) malloc(sizeof(Pedido_entrega));
+    verificar_alocacao(copia);
+    *copia = *original;
+    return copia;
+}
 
 Historico *ordenar_historico_merge_sort(Historico *historico_original, ComparadorHistorico comparar,
                                         bool decrescente) {
