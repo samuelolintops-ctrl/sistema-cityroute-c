@@ -132,6 +132,9 @@ int heap_inicializa(Heap *h, int capacidade){
      * Parametros: h (ponteiro para a Heap) e capacidade (capacidade inicial desejada).
      * Retorno: 1 em caso de sucesso. Se a alocação falhar, sai do programa.
     */
+    if(h == NULL || capacidade <= 0){
+        return 0;
+    }
     h->dados = malloc(sizeof(Pedido_entrega) * capacidade);
     verificar_alocacao(h->dados);
     h->capacidade = capacidade;
@@ -143,7 +146,8 @@ int heap_inicializa(Heap *h, int capacidade){
 
 void heap_destroi(Heap *h){
     /*
-     * Libera toda a memoria alocada dinamicamente pelo vetor da heap.
+     * Libera toda a memoria alocada dinamicamente pelo vetor da heap 
+     (também libera o ponteiro h).
      * Parametros: h (ponteiro para a estrutura Heap).
      * Retorno: nenhum (void).
     */
@@ -165,9 +169,7 @@ int heap_insere(Heap *h, Pedido_entrega p){
      * Retorno: 1 em caso de sucesso, 0 em caso de falha. Se a alocacao falhar, sai do programa.
     */
     // Protecao para endereco invalido e para estouro de capacidade
-    if(h == NULL || h->tamanho > h->capacidade){
-        return 0;
-    }
+    if(h == NULL || h->dados == NULL || h->tamanho > h->capacidade || h->capacidade <= 0) return 0;    
     // Confere se tem espaco suficiente alocado, se nao houver duplica a capacidade atual
     if(h->capacidade == h->tamanho){
         h->capacidade = h->capacidade * 2;
@@ -200,6 +202,8 @@ int heap_remove_prioritario(Heap *h, Pedido_entrega *removido){
         return 0;
     }
     *removido = h->dados[0];
+    if(removido == NULL) return 0;
+
     if(h->tamanho == 1){
         h->tamanho -= 1;
     }
@@ -248,11 +252,10 @@ void heap_exibir(Heap *h){
         else if(h->dados[i].prioridade == PRIORIDADE_EXPRESSA) printf("EXPRESSA");
         else if(h->dados[i].prioridade == PRIORIDADE_VIP) printf("VIP");
         printf("\nOrdem de chegada: %lu", h->dados[i].ordem_chegada);
-        printf("\nPeso do pacote (kg): %f", h->dados[i].peso_pacote);
+        printf("\nPeso do pacote (kg): %.2f", h->dados[i].peso_pacote);
         printf("\nId do destino: %d", h->dados[i].id_destino);
         printf("\nValor: RS %.2f\n\n", h->dados[i].valor);
     }
-    espera_enter();
     return;
 }
 
@@ -263,12 +266,31 @@ int heap_existe_destino(Heap *h, int id_destino){
      * Parametros: h (ponteiro para a Heap) e id_destino (codigo do ponto de entrega buscado).
      * Retorno: 1 se encontrar ao menos um pedido com o destino, 0 caso contrario.
     */
-    if(h == NULL || h->tamanho == 0){
+    if(h == NULL || h->dados == NULL || h->tamanho == 0){
         return 0;
     }
     int i;
     for(i = 0; i < h->tamanho; i++){
         if(h->dados[i].id_destino == id_destino){
+            return 1;
+        }
+    }
+    return 0;
+}
+
+
+int heap_existe_codigo(Heap *h, int cod_rastreio){
+    /*
+     * Verifica se existe algum pedido pendente vinculado a um determinado codigo de rastreio.
+     * Parametros: h (ponteiro para a Heap) e cod_rastreio (codigo unico de rastreio).
+     * Retorno: 1 se encontrar o codigo de rastreio informado, 0 caso contrario.
+    */
+    if(h == NULL || h->dados == NULL || h->tamanho == 0){
+        return 0;
+    }
+    int i;
+    for(i = 0; i < h->tamanho; i++){
+        if(h->dados[i].cod_rastreio == cod_rastreio){
             return 1;
         }
     }

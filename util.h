@@ -29,28 +29,28 @@ void espera_enter();
  * Complexidade Temporal: O(1) medio / O(k) pior caso (onde k e o numero de tentativas invalidas)
  * Captura e valida um numero inteiro dentro de um intervalo [min, max].
  */
-int solicita_int(char mensagem[], int min, int max);
+int solicita_int(const char mensagem[], int min, int max);
 
 /*
  * Funcao: solicita_float
  * Complexidade Temporal: O(1) medio / O(k) pior caso (onde k e o numero de tentativas invalidas)
  * Captura e valida um numero real dentro de um intervalo [min, max].
  */
-float solicita_float(char mensagem[], int min, int max);
+float solicita_float(const char mensagem[], float min, float max);
 
 /*
- * Funcao: solicita_float
+ * Funcao: solicita_double
  * Complexidade Temporal: O(1) medio / O(k) pior caso (onde k e o numero de tentativas invalidas)
  * Captura e valida um numero do tipo double dentro de um intervalo [min, max].
  */
-double solicita_double(char mensagem[], double min, double max);
+double solicita_double(const char mensagem[], double min, double max);
 
 /*
  * Funcao: le_string
  * Complexidade Temporal: O(n) pior caso (onde n e o tamanho maximo da string 'tam')
- * Exibe uma mensagem e le uma string da entrada padrao removendo o '\n'.
+ * Exibe uma mensagem e le uma string da entrada padrao removendo o '\n' e limpando excedentes.
  */
-void le_string(char mensagem[], char string[], size_t tam);
+void le_string(const char mensagem[], char string[], size_t tam);
 
 /*
  * Funcao: mostra_menu

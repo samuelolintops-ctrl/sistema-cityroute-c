@@ -102,4 +102,11 @@ void heap_exibir(Heap *h);
  */
 int heap_existe_destino(Heap *h, int id_destino);
 
+/*
+ * Funcao: heap_existe_codigo
+ * Complexidade Temporal: O(n) pior caso
+ * Verifica se existe algum pedido pendente vinculado a um determinado codigo de rastreio (retorna 1 se encontrar, 0 caso contrario).
+ */
+int heap_existe_codigo(Heap *h, int cod_rastreio);
+
 #endif // HEAP_H_INCLUDED
