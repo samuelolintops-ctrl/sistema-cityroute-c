@@ -8,8 +8,6 @@
 #include "registros.h"
 #include "relatorio_ordenacao.h"
 
-#define CAPACIDADE_INICIAL_HEAP 16
-
 /*
 - Exibe e gerencia o submenu de operações relacionadas aos pontos de entrega (inserir, buscar, listar, excluir e liberar).
 - Parâmetros: ponteiro para a estrutura principal do sistema (sys).
@@ -97,7 +95,7 @@ void menu_ponto_entrega(Sistema *sys) {
             case 5: { // Perfil ADM
                 if (sys->arvore_pontos_de_entrega == NULL) {
                     printf("A arvore de pontos de entrega ja esta vazia.\n");
-                } else if (sys->pedidos_de_entrega_pendentes->tamanho > 0) {
+                } else if (sys->pedidos_de_entrega_pendentes != NULL && sys->pedidos_de_entrega_pendentes->tamanho > 0) {
                     printf("Operacao bloqueada: Libere ou despache todos os pedidos pendentes antes de limpar os pontos.\n");
                 } else {
                     int confirma = solicita_int("[PERFIL ADM] Confirma liberar TODOS os pontos? (1-Sim / 2-Nao): ", 1, 2);
@@ -204,7 +202,7 @@ void menu_pedidos(Sistema *sys) {
                 break;
             }
             case 5: { // Perfil ADM
-                if (sys->pedidos_de_entrega_pendentes->tamanho == 0) {
+                if (sys->pedidos_de_entrega_pendentes == NULL || sys->pedidos_de_entrega_pendentes->tamanho == 0) {
                     printf("A fila de pedidos ja esta vazia.\n");
                 } else {
                     int confirma = solicita_int("[PERFIL ADM] Confirma liberar TODOS os pedidos da fila? (1-Sim / 2-Nao): ", 1, 2);
