@@ -30,41 +30,43 @@ void espera_enter(){
     getchar();
 }
 
-int solicita_int(char mensagem[], int min, int max){
+int solicita_int(const char mensagem[], int min, int max){
     /*
     Funcao que captura um inteiro valido dentro de um intervalo especificado 
-    (minimo e  maximo estao incluidos nesse intervalo).
+    (minimo e maximo estao incluidos nesse intervalo).
     param mensagem: mensagem de comando para o usuario.
     param min: valor minimo que a funcao valida.
     param max: valor maximo que a funcao valida.
-    return: valor validado
+    return: valor validado (ou min caso ocorra EOF)
     */
     int n, valido;
     while(1){
         printf("%s", mensagem);
         valido = scanf("%d", &n);
+        if(valido == EOF) return min;
         limpa_buffer();
         if(valido == 1 && n >= min && n <= max) break;
-        printf("\nValor inválido! Digite um numero entre %d e %d.", min, max);
+        printf("\nValor invalido! Digite um numero entre %d e %d.", min, max);
         espera_enter();
     }
     return n;
 }
 
-float solicita_float(char mensagem[], int min, int max){
+float solicita_float(const char mensagem[], float min, float max){
     /*
     Funcao que captura um numero real valido dentro de um intervalo especificado 
-    (minimo e  maximo estao incluidos nesse intervalo).
+    (minimo e maximo estao incluidos nesse intervalo).
     param mensagem: mensagem de comando para o usuario.
     param min: valor minimo que a funcao valida.
     param max: valor maximo que a funcao valida.
-    return: valor validado
+    return: valor validado (ou min caso ocorra EOF)
     */
     float n;
     int valido;
     while(1){
         printf("\n%s", mensagem);
         valido = scanf("%f", &n);
+        if(valido == EOF) return min;
         limpa_buffer();
         if(valido == 1 && n >= min && n <= max) break;
         printf("\nValor invalido! Digite um numero entre %.2f e %.2f.", min, max);
@@ -73,20 +75,21 @@ float solicita_float(char mensagem[], int min, int max){
     return n;
 }
 
-double solicita_double(char mensagem[], double min, double max){
+double solicita_double(const char mensagem[], double min, double max){
     /*
     Funcao que captura um numero do tipo double valido dentro de um intervalo 
-    especificado (minimo e  maximo estao incluidos nesse intervalo).
+    especificado (minimo e maximo estao incluidos nesse intervalo).
     param mensagem: mensagem de comando para o usuario.
     param min: valor minimo que a funcao valida.
     param max: valor maximo que a funcao valida.
-    return: valor validado
+    return: valor validado (ou min caso ocorra EOF)
     */
     double valor;
     int valido;
     while(1){
         printf("\n%s", mensagem);
         valido = scanf("%lf", &valor);
+        if(valido == EOF) return min;
         limpa_buffer();
         if(valido == 1 && valor >= min && valor <= max){
             return valor;
@@ -96,7 +99,7 @@ double solicita_double(char mensagem[], double min, double max){
     }
 }
 
-void le_string(char mensagem[], char string[], size_t tam){
+void le_string(const char mensagem[], char string[], size_t tam){
     /*
     Funcao que exibe um comando ao usuario e captura uma string digitada pelo usuario.
     param mensagem: string comando ao usuario.
@@ -105,7 +108,14 @@ void le_string(char mensagem[], char string[], size_t tam){
     */
     printf("\n%s", mensagem);
     if(fgets(string, tam, stdin) != NULL){
-        string[strcspn(string, "\n")] = '\0';
+        size_t pos = strcspn(string, "\n");
+        if(string[pos] == '\n'){
+            string[pos] = '\0';
+        } else {
+            limpa_buffer();
+        }
+    } else if(tam > 0){
+        string[0] = '\0';
     }
 }
 
