@@ -67,7 +67,10 @@ void imprimir_historico(Historico *cabeca) {
     printf("Codigo de rastreio: %d\n", cabeca->dados_pedidos->cod_rastreio);
     printf("Valor do pedido: %.2f\n", cabeca->dados_pedidos->valor);
     printf("Peso do pacote: %.2f\n", cabeca->dados_pedidos->peso_pacote);
-    printf("Prioridade do pedido: %d\n", cabeca->dados_pedidos->prioridade);
+    printf("Prioridade do pedido: ");
+    if(cabeca->dados_pedidos->prioridade == PRIORIDADE_CONVENCIONAL) printf("CONVENCIONAL\n");
+    else if(cabeca->dados_pedidos->prioridade == PRIORIDADE_EXPRESSA) printf("EXPRESSA\n");
+    else if(cabeca->dados_pedidos->prioridade == PRIORIDADE_VIP) printf("VIP\n");
 }
 
 /*

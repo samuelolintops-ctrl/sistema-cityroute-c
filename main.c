@@ -35,6 +35,7 @@ int main(void) {
         "Relatorio de Pedidos Despachados",
         "Sair"
     };
+    int qtd_opcoes_principal = sizeof(opcoes_principal) / sizeof(opcoes_principal[0]);
     int opc;
 
     do {
@@ -42,7 +43,7 @@ int main(void) {
         printf("=========================================\n");
         printf("              CITYROUTE C                \n");
         printf("=========================================\n");
-        opc = mostra_menu(opcoes_principal, 5);
+        opc = mostra_menu(opcoes_principal, qtd_opcoes_principal);
 
         switch (opc) {
             case 1:
