@@ -1,6 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "menu.h"
+#include "util.h"
+#include "heap.h"
+#include "bst.h"
+#include "registros.h"
 
 #define CAPACIDADE_INICIAL_HEAP 16
 
@@ -247,3 +251,8 @@ void menu_historico(Sistema *sys) {
         }
     } while (opc != 3);
 }
+
+ /* =============================================================================
+ *  MENU MODULO 4 - Relatorios, ordenacao, benchmark e carga de dados
+ * -----------------------------------------------------------------------------
+ */
