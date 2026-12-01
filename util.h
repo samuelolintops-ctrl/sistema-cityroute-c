@@ -39,6 +39,13 @@ int solicita_int(char mensagem[], int min, int max);
 float solicita_float(char mensagem[], int min, int max);
 
 /*
+ * Funcao: solicita_float
+ * Complexidade Temporal: O(1) medio / O(k) pior caso (onde k e o numero de tentativas invalidas)
+ * Captura e valida um numero do tipo double dentro de um intervalo [min, max].
+ */
+double solicita_double(char mensagem[], double min, double max);
+
+/*
  * Funcao: le_string
  * Complexidade Temporal: O(n) pior caso (onde n e o tamanho maximo da string 'tam')
  * Exibe uma mensagem e le uma string da entrada padrao removendo o '\n'.

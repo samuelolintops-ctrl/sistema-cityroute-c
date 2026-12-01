@@ -45,7 +45,7 @@ int solicita_int(char mensagem[], int min, int max){
         valido = scanf("%d", &n);
         limpa_buffer();
         if(valido == 1 && n >= min && n <= max) break;
-        printf("\nValor inválido! Digite novamente.");
+        printf("\nValor inválido! Digite um numero entre %d e %d.", min, max);
         espera_enter();
     }
     return n;
@@ -67,10 +67,33 @@ float solicita_float(char mensagem[], int min, int max){
         valido = scanf("%f", &n);
         limpa_buffer();
         if(valido == 1 && n >= min && n <= max) break;
-        printf("\nValor invalido! Digite novamente.");
+        printf("\nValor invalido! Digite um numero entre %.2f e %.2f.", min, max);
         espera_enter();
     }
     return n;
+}
+
+double solicita_double(char mensagem[], double min, double max){
+    /*
+    Funcao que captura um numero do tipo double valido dentro de um intervalo 
+    especificado (minimo e  maximo estao incluidos nesse intervalo).
+    param mensagem: mensagem de comando para o usuario.
+    param min: valor minimo que a funcao valida.
+    param max: valor maximo que a funcao valida.
+    return: valor validado
+    */
+    double valor;
+    int valido;
+    while(1){
+        printf("\n%s", mensagem);
+        valido = scanf("%lf", &valor);
+        limpa_buffer();
+        if(valido == 1 && valor >= min && valor <= max){
+            return valor;
+        }
+        printf("\nValor invalido! Digite um numero entre %.2f e %.2f.", min, max);
+        espera_enter();
+    }
 }
 
 void le_string(char mensagem[], char string[], size_t tam){
