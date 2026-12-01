@@ -237,7 +237,8 @@ void heap_exibir(Heap *h){
         espera_enter();
         return;
     }
-    for(int i = 0; i < h->tamanho; i++){
+    int i;
+    for(i = 0; i < h->tamanho; i++){
         if(i == 0){
             printf("\n >> Pedido prioritario: <<");
         }
@@ -265,7 +266,8 @@ int heap_existe_destino(Heap *h, int id_destino){
     if(h == NULL || h->tamanho == 0){
         return 0;
     }
-    for(int i = 0; i < h->tamanho; i++){
+    int i;
+    for(i = 0; i < h->tamanho; i++){
         if(h->dados[i].id_destino == id_destino){
             return 1;
         }
