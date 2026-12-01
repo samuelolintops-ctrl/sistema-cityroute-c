@@ -82,6 +82,13 @@ int heap_insere(Heap *h, Pedido_entrega p);
 int heap_remove_prioritario(Heap *h, Pedido_entrega *removido);
 
 /*
+ * Funcao: exibe_pedido
+ * Complexidade Temporal: O(1) pior caso
+ * Exibe na tela todos os campos formatados de um pedido de entrega.
+ */
+void exibe_pedido(Pedido_entrega p);
+
+/*
  * Funcao: heap_consulta_prioritario
  * Complexidade Temporal: O(1) pior caso
  * Retorna o ponteiro para o primeiro elemento da fila (prioritario), ou NULL se vazia.

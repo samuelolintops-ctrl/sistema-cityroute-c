@@ -59,7 +59,7 @@ void heap_troca(Pedido_entrega *vetor_pedidos, int tam, int ind_a, int ind_b){
      e ind_b (indices a trocar).
      * Retorno: nenhum (void).
     */
-    // Verfica se os indices sao validos
+    // Verifica se os indices sao validos
     if(ind_a < 0 || ind_b < 0 || ind_a >= tam || ind_b >= tam) return;
     // Realiza a troca
     Pedido_entrega aux = vetor_pedidos[ind_a];
@@ -71,7 +71,7 @@ void heap_troca(Pedido_entrega *vetor_pedidos, int tam, int ind_a, int ind_b){
 void heap_subir(Heap *pheap, int i){
     /*
      * Realiza o procedimento heapify-up a partir do indice i, restaurando a 
-     proipriedade de prioridade da arvore.
+     propriedade de prioridade da arvore.
      * Parametros: pheap (ponteiro para a estrutura Heap) e i (indice inicial do 
      elemento).
      * Retorno: nenhum (void).
@@ -94,7 +94,7 @@ void heap_subir(Heap *pheap, int i){
 void heap_descer(Heap *pheap, int i){
     /*
      * Realiza o procedimento heapify-down a partir do indice i, restaurando a 
-     proipriedade de prioridade da arvore.
+     propriedade de prioridade da arvore.
      * Parametros: pheap (ponteiro para a estrutura Heap) e i (indice inicial do elemento).
      * Retorno: nenhum (void).
     */
@@ -132,7 +132,7 @@ int heap_inicializa(Heap *h, int capacidade){
      * Parametros: h (ponteiro para a Heap) e capacidade (capacidade inicial desejada).
      * Retorno: 1 em caso de sucesso. Se a alocação falhar, sai do programa.
     */
-    if(h == NULL || capacidade <= 0){
+    if(h == NULL || capacidade < 1){
         return 0;
     }
     h->dados = malloc(sizeof(Pedido_entrega) * capacidade);
@@ -172,10 +172,12 @@ int heap_insere(Heap *h, Pedido_entrega p){
     if(h == NULL || h->dados == NULL || h->tamanho > h->capacidade || h->capacidade <= 0) return 0;    
     // Confere se tem espaco suficiente alocado, se nao houver duplica a capacidade atual
     if(h->capacidade == h->tamanho){
-        h->capacidade = h->capacidade * 2;
-        h->dados = realloc(h->dados, sizeof(Pedido_entrega) * h->capacidade);
-        verificar_alocacao(h->dados);
-    }
+        int nova_capacidade = h->capacidade * 2;
+        Pedido_entrega *temp = realloc(h->dados, sizeof(Pedido_entrega) * nova_capacidade);
+        verificar_alocacao(temp);
+        h->dados = temp;
+        h->capacidade = nova_capacidade;
+    }    
     /* 
     Insere o elemento na proxima posicao disponivel
     Atribui a ordem de chegada ao pedido e atualiza o contador da ordem de chegada
@@ -198,11 +200,10 @@ int heap_remove_prioritario(Heap *h, Pedido_entrega *removido){
      * Retorno: 1 em caso de sucesso, 0 se a fila estiver vazia.
     */
     // Protecao contra ponteiros nulos e fila vazia
-    if(h == NULL || h->dados == NULL || h->tamanho == 0){
+    if(h == NULL || h->dados == NULL || h->tamanho == 0 || removido == NULL){
         return 0;
     }
     *removido = h->dados[0];
-    if(removido == NULL) return 0;
 
     if(h->tamanho == 1){
         h->tamanho -= 1;
@@ -216,13 +217,31 @@ int heap_remove_prioritario(Heap *h, Pedido_entrega *removido){
 }
 
 
+void exibe_pedido(Pedido_entrega p){
+    /*
+     * Exibe na tela todos os dados formatados de um pedido de entrega.
+     * Parametros: p (estrutura Pedido_entrega contendo os dados a serem exibidos).
+     * Retorno: nenhum (void).
+    */
+        printf("\nCodigo de rastreio: %d", p.cod_rastreio);
+        printf("\nPrioridade: ");
+        if(p.prioridade == PRIORIDADE_CONVENCIONAL) printf("CONVENCIONAL");
+        else if(p.prioridade == PRIORIDADE_EXPRESSA) printf("EXPRESSA");
+        else if(p.prioridade == PRIORIDADE_VIP) printf("VIP");
+        printf("\nOrdem de chegada: %lu", p.ordem_chegada);
+        printf("\nPeso do pacote (kg): %.2f", p.peso_pacote);
+        printf("\nId do destino: %d", p.id_destino);
+        printf("\nValor: RS %.2f\n\n", p.valor);
+}
+
+
 Pedido_entrega *heap_consulta_prioritario(Heap *h){
     /*
      * Consulta o pedido de maior prioridade no topo da fila sem remove-lo.
      * Parametros: h (ponteiro para a estrutura Heap).
      * Retorno: ponteiro para o primeiro elemento do vetor (indice 0), ou NULL se a fila estiver vazia.
     */
-    if(h == NULL || h->tamanho == 0){
+    if(h == NULL|| h->dados == NULL || h->tamanho == 0){
         return NULL;
     }
     return h->dados;
@@ -237,8 +256,7 @@ void heap_exibir(Heap *h){
      * Retorno: nenhum (void).
     */
     if(h == NULL || h->dados == NULL || h->tamanho == 0){
-        printf("\nPonteiro invalido ou fila de pedidos pendentes vazia.");
-        espera_enter();
+        printf("\nFila de pedidos pendentes vazia.\n");
         return;
     }
     int i;
@@ -246,17 +264,8 @@ void heap_exibir(Heap *h){
         if(i == 0){
             printf("\n >> Pedido prioritario: <<");
         }
-        printf("\nCodigo de rastreio: %d", h->dados[i].cod_rastreio);
-        printf("\nPrioridade: ");
-        if(h->dados[i].prioridade == PRIORIDADE_CONVENCIONAL) printf("CONVENCIONAL");
-        else if(h->dados[i].prioridade == PRIORIDADE_EXPRESSA) printf("EXPRESSA");
-        else if(h->dados[i].prioridade == PRIORIDADE_VIP) printf("VIP");
-        printf("\nOrdem de chegada: %lu", h->dados[i].ordem_chegada);
-        printf("\nPeso do pacote (kg): %.2f", h->dados[i].peso_pacote);
-        printf("\nId do destino: %d", h->dados[i].id_destino);
-        printf("\nValor: RS %.2f\n\n", h->dados[i].valor);
+        exibe_pedido(h->dados[i]);
     }
-    return;
 }
 
 
