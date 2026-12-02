@@ -161,7 +161,7 @@ void menu_pedidos(Sistema *sys) {
                         novo.valor = solicita_float("Valor do pedido (R$): ", 0.0f, 1000000.0f);
 
                         if (heap_insere(sys->pedidos_de_entrega_pendentes, novo)) {
-                            printf("\nPedido %d inserido na fila de prioridade!\n", novo.cod_rastreio);
+                            printf("\nPedido inserido na fila de prioridade!\n");
                         } else {
                             printf("\nErro ao inserir pedido na fila.\n");
                         }                        
@@ -188,6 +188,7 @@ void menu_pedidos(Sistema *sys) {
                 espera_enter();
                 break;
             }
+
             case 3: {
                 Pedido_entrega *prox = heap_consulta_prioritario(sys->pedidos_de_entrega_pendentes);
                 if (prox != NULL) {
@@ -199,11 +200,13 @@ void menu_pedidos(Sistema *sys) {
                 espera_enter();
                 break;
             }
+
             case 4: {
                 heap_exibir(sys->pedidos_de_entrega_pendentes);
                 espera_enter();
                 break;
             }
+
             case 5: { // Perfil ADM
                 if (sys->pedidos_de_entrega_pendentes == NULL || sys->pedidos_de_entrega_pendentes->tamanho == 0) {
                     printf("A fila de pedidos ja esta vazia.\n");
@@ -211,12 +214,10 @@ void menu_pedidos(Sistema *sys) {
                     int confirma = solicita_int("[PERFIL ADM] Confirma liberar TODOS os pedidos da fila? (1-Sim / 2-Nao): ", 1, 2);
                     if (confirma == 1) {
                         heap_destroi(sys->pedidos_de_entrega_pendentes);
-                        sys->pedidos_de_entrega_pendentes = (Heap *) malloc(sizeof(Heap));
-                        verificar_alocacao(sys->pedidos_de_entrega_pendentes);
 
                         // Reinicializa a estrutura da fila apos destrui-la
                         if (!heap_inicializa(sys->pedidos_de_entrega_pendentes, CAPACIDADE_INICIAL_HEAP)) {
-                            printf("\nErro critico ao reinicializar a fila de pedidos.\n");
+                            printf("\nErro ao reinicializar a fila de pedidos.\n");
                             exit(1);
                         }
                         printf("\nTodos os pedidos pendentes foram liberados.\n");
@@ -227,7 +228,6 @@ void menu_pedidos(Sistema *sys) {
                 espera_enter();
                 break;
             }
-
             case 0:
                 break;
         }
@@ -242,7 +242,7 @@ void menu_pedidos(Sistema *sys) {
 void menu_historico(Sistema *sys) {
     char *opcoes[] = {
         "Listar Pedidos do Historico",
-        "Consultar Pedido por id",
+        "Consultar Pedido por Codigo de Rastreio",
         "Voltar"
     };
     int qtd_opcoes = sizeof(opcoes) / sizeof(opcoes[0]);

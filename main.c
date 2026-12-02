@@ -56,7 +56,6 @@ int main(void) {
                 menu_historico(&sys);
                 break;
             case 4:
-                limpa_tela();
                 menu_relatorio(&sys);
                 break;
             case 0:
@@ -72,6 +71,7 @@ int main(void) {
                 // Libera toda a memoria dinamica antes de finalizar
                 sys.arvore_pontos_de_entrega = liberar_arvore(sys.arvore_pontos_de_entrega);
                 heap_destroi(sys.pedidos_de_entrega_pendentes);
+                free(sys.pedidos_de_entrega_pendentes); 
                 sys.pedidos_de_entrega_pendentes = NULL;
                 liberar_historico(sys.pedidos_de_entrega_despachados);
                 sys.pedidos_de_entrega_despachados = NULL;

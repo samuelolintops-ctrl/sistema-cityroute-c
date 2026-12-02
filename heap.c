@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stddef.h>
+#include <limits.h>
 #include "util.h"
 #include "modelos.h"
 #include "heap.h"
@@ -139,7 +141,7 @@ int heap_inicializa(Heap *h, int capacidade){
     if(h == NULL || capacidade < 1){
         return 0;
     }
-    h->dados = malloc(sizeof(Pedido_entrega) * capacidade);
+    h->dados = malloc(sizeof(Pedido_entrega) * (size_t)capacidade);
     verificar_alocacao(h->dados);
     h->capacidade = capacidade;
     h->tamanho = 0;
@@ -149,8 +151,7 @@ int heap_inicializa(Heap *h, int capacidade){
 
 
 /*
-- Libera toda a memoria alocada dinamicamente pelo vetor da heap 
-(também libera o ponteiro h).
+- Libera toda a memoria alocada dinamicamente pelo vetor da heap.
 - Parametros: h (ponteiro para a estrutura Heap).
 - Retorno: nenhum (void).
 */
@@ -162,7 +163,6 @@ void heap_destroi(Heap *h){
         free(h->dados);
         h->dados = NULL;
     }
-    free(h);
 }
 
 
@@ -173,11 +173,12 @@ void heap_destroi(Heap *h){
 */
 int heap_insere(Heap *h, Pedido_entrega p){
     // Protecao para endereco invalido e para estouro de capacidade
-    if(h == NULL || h->dados == NULL || h->tamanho > h->capacidade || h->capacidade <= 0) return 0;    
+    if(h == NULL || h->dados == NULL || h->tamanho < 0 || h->tamanho > h->capacidade || h->capacidade <= 0) return 0;
     // Confere se tem espaco suficiente alocado, se nao houver duplica a capacidade atual
     if(h->capacidade == h->tamanho){
+        if(h->capacidade > INT_MAX / 2) return 0; // Evita overflow de int ao dobrar a capacidade
         int nova_capacidade = h->capacidade * 2;
-        Pedido_entrega *temp = realloc(h->dados, sizeof(Pedido_entrega) * nova_capacidade);
+        Pedido_entrega *temp = realloc(h->dados, sizeof(Pedido_entrega) * (size_t)nova_capacidade);
         verificar_alocacao(temp);
         h->dados = temp;
         h->capacidade = nova_capacidade;
@@ -232,6 +233,7 @@ void exibe_pedido(Pedido_entrega p){
         if(p.prioridade == PRIORIDADE_CONVENCIONAL) printf("CONVENCIONAL");
         else if(p.prioridade == PRIORIDADE_EXPRESSA) printf("EXPRESSA");
         else if(p.prioridade == PRIORIDADE_VIP) printf("VIP");
+        else printf("DESCONHECIDA");
         printf("\nOrdem de chegada: %lu", p.ordem_chegada);
         printf("\nPeso do pacote (kg): %.2f", p.peso_pacote);
         printf("\nId do destino: %d", p.id_destino);
@@ -265,6 +267,7 @@ void heap_exibir(Heap *h){
     }
     int i;
     for(i = 0; i < h->tamanho; i++){
+        printf("\n== Informacoes do %d Pedido: ==", i);
         if(i == 0){
             printf("\n >> Pedido prioritario: <<");
         }

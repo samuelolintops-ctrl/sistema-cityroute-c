@@ -63,7 +63,7 @@ int heap_inicializa(Heap *h, int capacidade);
 /*
 - Funcao: heap_destroi
 - Complexidade Temporal: O(1) pior caso
-- Libera toda a memoria alocada dinamicamente pela heap.
+- Libera toda a memoria alocada dinamicamente pelo vetor da heap.
 */
 void heap_destroi(Heap *h);
 
