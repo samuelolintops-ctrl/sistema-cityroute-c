@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
+#include <string.h>
 #include "menu.h"
 #include "util.h"
 #include "heap.h"
@@ -145,7 +146,9 @@ void menu_pedidos(Sistema *sys) {
                 if (buscar_ponto(sys->arvore_pontos_de_entrega, id_dest) == NULL) {
                     printf("\nErro: O ponto de destino %d nao esta cadastrado.\n", id_dest);
                 } else {
-                    Pedido_entrega novo = {0};
+                    Pedido_entrega novo;
+                    // Zera todos os bytes da struct novo na memoria para evitar lixo e warnings
+                    memset(&novo, 0, sizeof(Pedido_entrega));
                     novo.id_destino = id_dest;
 
                     novo.cod_rastreio = solicita_int("Codigo de rastreio: ", 1, INT_MAX);
