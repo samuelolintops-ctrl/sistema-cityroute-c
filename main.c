@@ -29,11 +29,11 @@ int main(void) {
     );
 
     char *opcoes_principal[] = {
-        "Cadastro de Ponto de Entrega",
-        "Cadastro de Pedidos",
-        "Consultar Historico dos Pedidos",
-        "Relatorio de Pedidos Despachados",
-        "Sair"
+        "Pontos de Entrega",
+        "Pedidos e Fila de Despacho",
+        "Historico de Pedidos",
+        "Relatorios e Analise de Desempenho",
+        "Sair do Sistema"
     };
     int qtd_opcoes_principal = sizeof(opcoes_principal) / sizeof(opcoes_principal[0]);
     int opc;
@@ -59,7 +59,7 @@ int main(void) {
                 limpa_tela();
                 menu_relatorio(&sys);
                 break;
-            case 5:
+            case 0:
                 limpa_tela();
                 // Persiste o historico em arquivo binario e texto ao encerrar
                 if (salvar_historico_bin(sys.pedidos_de_entrega_despachados, ARQ_HISTORICO_BIN)) {
@@ -79,7 +79,7 @@ int main(void) {
                 printf("Memoria liberada. Encerrando o sistema...\n");
                 break;
         }
-    } while (opc != 5);
+    } while (opc != 0);
 
     return 0;
 }

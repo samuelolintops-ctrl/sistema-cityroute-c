@@ -21,7 +21,7 @@ void menu_ponto_entrega(Sistema *sys) {
         "Listar Pontos de Entrega",
         "Excluir Ponto de Entrega",
         "Liberar Todos os Pontos de Entrega",
-        "Sair"
+        "Voltar"
     };
     int qtd_opcoes = sizeof(opcoes) / sizeof(opcoes[0]);
     int opc;
@@ -111,10 +111,10 @@ void menu_ponto_entrega(Sistema *sys) {
                 break;
             }
 
-            case 6:
+            case 0:
                 break;
         }
-    } while (opc != 6);
+    } while (opc != 0);
 }
 
 /*
@@ -129,7 +129,7 @@ void menu_pedidos(Sistema *sys) {
         "Consultar Proximo Pedido",
         "Visualizar Pedidos na Fila",
         "Liberar Todos os Pedidos de Entrega",
-        "Sair"
+        "Voltar"
     };
     int qtd_opcoes = sizeof(opcoes) / sizeof(opcoes[0]);
     int opc;
@@ -228,10 +228,10 @@ void menu_pedidos(Sistema *sys) {
                 break;
             }
 
-            case 6:
+            case 0:
                 break;
         }
-    } while (opc != 6);
+    } while (opc != 0);
 }
 
 /*
@@ -243,7 +243,7 @@ void menu_historico(Sistema *sys) {
     char *opcoes[] = {
         "Listar Pedidos do Historico",
         "Consultar Pedido por id",
-        "Sair"
+        "Voltar"
     };
     int qtd_opcoes = sizeof(opcoes) / sizeof(opcoes[0]);
     int opc;
@@ -267,10 +267,10 @@ void menu_historico(Sistema *sys) {
                 break;
             }
 
-            case 3:
+            case 0:
                 break;
         }
-    } while (opc != 3);
+    } while (opc != 0);
 }
 
  /* =============================================================================
@@ -280,19 +280,26 @@ void menu_historico(Sistema *sys) {
 /* Submenus de criterio e ordem, usados pelo relatorio (RF11) e pelo benchmark (RF12).
    Retorna false se o usuario escolheu "Voltar" em qualquer um deles. */
 static bool escolher_criterio_e_ordem(ComparadorHistorico *criterio, bool *decrescente) {
-    char *opcoes_criterio[] = { "Codigo de rastreio", "Valor do pedido", "Voltar" };
-    char *opcoes_ordem[]    = { "Crescente", "Decrescente", "Voltar" };
-
+    char *opcoes_criterio[] = {
+        "Codigo de rastreio",
+        "Valor do pedido",
+        "Voltar"
+     };
+    char *opcoes_ordem[] = { 
+        "Crescente", 
+        "Decrescente", 
+        "Voltar" 
+    };
     limpa_tela();
-    printf("--- Criterio de ordenacao ---\n");
+    printf("=== CRITERIO DE ORDENACAO ===\n");
     int opc = mostra_menu(opcoes_criterio, 3);
-    if (opc == 3) return false;
+    if (opc == 0) return false;
     *criterio = (opc == 1) ? comparar_por_cod_rastreio : comparar_por_valor;
 
     limpa_tela();
-    printf("--- Sentido da ordenacao ---\n");
+    printf("=== SENTIDO DA ORDENACAO ===\n");
     opc = mostra_menu(opcoes_ordem, 3);
-    if (opc == 3) return false;
+    if (opc == 0) return false;
     *decrescente = (opc == 2);
     return true;
 }
@@ -312,9 +319,9 @@ static void relatorio_ordenado(Sistema *sys) {
 
     char *opcoes_algoritmo[] = { "Merge Sort", "Insertion Sort", "Voltar" };
     limpa_tela();
-    printf("--- Algoritmo de ordenacao ---\n");
+    printf("=== ALGORITMO DE ORDENACAO ===\n");
     int opc = mostra_menu(opcoes_algoritmo, 3);
-    if (opc == 3) return;
+    if (opc == 0) return;
 
     limpa_tela();
     gerar_relatorio_ordenado(sys->pedidos_de_entrega_despachados, criterio, decrescente,
@@ -350,7 +357,7 @@ void menu_relatorio(Sistema *sys) {
         "Relatorio Ordenado",
         "Comparar Algoritmos de Ordenacao",
         "Carga Inicial Automatizada",
-        "Sair"
+        "Voltar"
     };
     int opc;
 
@@ -373,8 +380,8 @@ void menu_relatorio(Sistema *sys) {
                 carga_inicial_menu(sys);
                 break;
 
-            case 4:
+            case 0:
                 break;
         }
-    } while (opc != 4);
+    } while (opc != 0);
 }

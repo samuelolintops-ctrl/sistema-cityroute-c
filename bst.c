@@ -3,27 +3,40 @@
 #include <string.h>
 #include "util.h"
 #include "modelos.h"
+#include "bst.h"
 
 
 /*
  * Funcoes de Balanceamento (AVL)
  */
 
-int altura(NoBST* raiz){
+
+    /*
+    * Calcula recursivamente a altura de um no na arvore binaria.
+    * Parametros: raiz (ponteiro para o no atual da arvore NoBST).
+    * Retorno: inteiro representando a altura do no (-1 se o no for nulo).
+    */
+ int altura(NoBST* raiz){
+
+     return (raiz == NULL) ? -1 : raiz->altura;
+ }
+
+
+void atualizar_altura(NoBST* raiz){
      /*
-     * Calcula recursivamente a altura de um no na arvore binaria.
-     * Parametros: raiz (ponteiro para o no atual da arvore NoBST).
-     * Retorno: inteiro representando a altura do no (-1 se o no for nulo).
+    * Funcao que recalcula e atualiza a altura de um no com base nos filhos.
+    * Parametros: Raiz (ponteiro para o no da arvore NoBST a ser atualizado).
+    * Retorno: vazio (void).
      */
     // Caso base: subarvore vazia possui altura -1
     if (raiz == NULL){
-        return -1;
+        return;
     }
 
     // Calcula a altura das subarvores esquerda e direita
     int alt_esq = altura(raiz->esq);
     int alt_dir = altura(raiz->dir);
-    return (alt_esq > alt_dir ? alt_esq : alt_dir) + 1;
+    raiz->altura = (alt_esq > alt_dir ? alt_esq : alt_dir) + 1;
 
 }
 
@@ -64,6 +77,9 @@ NoBST* rotacao_esquerda(NoBST* raiz){
     nova_raiz->esq = raiz;
     raiz->dir = subarvore_temp;
 
+    atualizar_altura(raiz);
+    atualizar_altura(nova_raiz);
+
     return nova_raiz;
 }
 
@@ -75,7 +91,7 @@ NoBST* rotacao_direita(NoBST* raiz){
      * Retorno: ponteiro para a nova raiz da subarvore rotacionada.
      */
     // Protecao contra ponteiro nulo
-    if (raiz == NULL || raiz->dir == NULL) {
+    if (raiz == NULL || raiz->esq == NULL) {
         return raiz;
     }
 
@@ -89,6 +105,9 @@ NoBST* rotacao_direita(NoBST* raiz){
 
     nova_raiz->dir = raiz;
     raiz->esq = subarvore_temp;
+
+    atualizar_altura(raiz);
+    atualizar_altura(nova_raiz);
 
     return nova_raiz;
 
@@ -143,6 +162,7 @@ NoBST* cadastrar_ponto(NoBST* raiz, int id_ponto, char nome_local[TAM_NOME_LOCAL
         verificar_alocacao(novo);
 
         novo->dados.id_ponto = id_ponto;
+        novo->altura = 0;
         strncpy(novo->dados.nome_local, nome_local, TAM_NOME_LOCAL - 1);
         novo->dados.nome_local[TAM_NOME_LOCAL - 1] = '\0'; // Garante o fim da string
         novo->dados.latitude = latitude;
@@ -163,6 +183,8 @@ NoBST* cadastrar_ponto(NoBST* raiz, int id_ponto, char nome_local[TAM_NOME_LOCAL
         printf("Aviso: Ponto com ID %d ja cadastrado.\n", id_ponto);
         return raiz;
     }
+
+    atualizar_altura(raiz);
 
     // Após a adicao ele realiza o possivel balanceamento que retornara a nova raiz
     return balancear_NoBST(raiz); 
@@ -276,6 +298,8 @@ NoBST* remover_ponto(NoBST* raiz, int id_ponto){
         raiz->dados = sucessor->dados;
         raiz->dir = remover_ponto(raiz->dir, sucessor->dados.id_ponto);
     }
+
+    atualizar_altura(raiz);
 
     return balancear_NoBST(raiz);
 }

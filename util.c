@@ -132,10 +132,13 @@ void le_string(const char mensagem[], char string[], size_t tam){
 */
 int mostra_menu(char **lista_opcoes, int tam_list){
     int opc;
-    for (int i = 0; i < tam_list; i++) {
+    for (int i = 0; i < tam_list - 1; i++) {
         printf("\n%d. %s", i + 1, lista_opcoes[i]);
     }
-    opc = solicita_int("\nDigite sua opcao: ", 1, tam_list);
+    if (tam_list > 0) {
+        printf("\n0. %s", lista_opcoes[tam_list - 1]);
+    }
+    opc = solicita_int("\nDigite sua opcao: ", 0, tam_list - 1);
     return opc;
 }
 
