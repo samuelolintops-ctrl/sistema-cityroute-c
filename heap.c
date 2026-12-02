@@ -230,10 +230,10 @@ int heap_remove_prioritario(Heap *h, Pedido_entrega *removido){
 void exibe_pedido(Pedido_entrega p){
         printf("\nCodigo de rastreio: %d", p.cod_rastreio);
         printf("\nPrioridade: ");
-        if(p.prioridade == PRIORIDADE_CONVENCIONAL) printf("CONVENCIONAL\n");
-        else if(p.prioridade == PRIORIDADE_EXPRESSA) printf("EXPRESSA\n");
-        else if(p.prioridade == PRIORIDADE_VIP) printf("VIP\n");
-        else printf("DESCONHECIDA\n");
+        if(p.prioridade == PRIORIDADE_CONVENCIONAL) printf("CONVENCIONAL");
+        else if(p.prioridade == PRIORIDADE_EXPRESSA) printf("EXPRESSA");
+        else if(p.prioridade == PRIORIDADE_VIP) printf("VIP");
+        else printf("DESCONHECIDA");
         printf("\nOrdem de chegada: %lu", p.ordem_chegada);
         printf("\nPeso do pacote (kg): %.2f", p.peso_pacote);
         printf("\nId do destino: %d", p.id_destino);
@@ -267,6 +267,7 @@ void heap_exibir(Heap *h){
     }
     int i;
     for(i = 0; i < h->tamanho; i++){
+        printf("\n== Informacoes do %d Pedido: ==", i);
         if(i == 0){
             printf("\n >> Pedido prioritario: <<");
         }

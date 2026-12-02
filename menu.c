@@ -161,7 +161,7 @@ void menu_pedidos(Sistema *sys) {
                         novo.valor = solicita_float("Valor do pedido (R$): ", 0.0f, 1000000.0f);
 
                         if (heap_insere(sys->pedidos_de_entrega_pendentes, novo)) {
-                            printf("\nPedido %d inserido na fila de prioridade!\n", novo.cod_rastreio);
+                            printf("\nPedido inserido na fila de prioridade!\n");
                         } else {
                             printf("\nErro ao inserir pedido na fila.\n");
                         }                        
