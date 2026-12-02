@@ -325,31 +325,24 @@ static void relatorio_ordenado(Sistema *sys) {
 
     ComparadorHistorico criterio;
     bool decrescente;
-    AlgoritmoOrdenacao algoritmo;
     int etapa = 0;
 
     while (true) {
         if (etapa == 0) {
-            if (!escolher_criterio(&criterio)) return; // Sai para o menu pai
+            if (!escolher_criterio(&criterio)) return;
             etapa = 1;
         } 
         else if (etapa == 1) {
             if (!escolher_sentido(&decrescente)) {
-                etapa = 0; // Volta para o Critério
-                continue;
-            }
-            etapa = 2;
-        } 
-        else if (etapa == 2) {
-            if (!escolher_algoritmo(&algoritmo)) {
-                etapa = 1; // Volta para o Sentido!
+                etapa = 0;
                 continue;
             }
 
+            
             limpa_tela();
-            gerar_relatorio_ordenado(sys->pedidos_de_entrega_despachados, criterio, decrescente, algoritmo);
+            gerar_relatorio_ordenado(sys->pedidos_de_entrega_despachados, criterio, decrescente);
             espera_enter();
-            break; // Finaliza o fluxo com sucesso
+            break;
         }
     }
 }

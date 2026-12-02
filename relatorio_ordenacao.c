@@ -275,24 +275,19 @@ Historico *ordenar_historico_insertion_sort(Historico *historico_original, Compa
     return insertion_sort_lista(copiar_historico(historico_original), comparar, decrescente, NULL);
 }
 
-void gerar_relatorio_ordenado(Historico *historico, ComparadorHistorico comparar, bool decrescente,
-                              AlgoritmoOrdenacao algoritmo) {
+void gerar_relatorio_ordenado(Historico *historico, ComparadorHistorico comparar, bool decrescente) {
     if (historico == NULL) {
         printf("Nao ha pedidos registrados no historico de despacho.\n");
         return;
     }
 
-    const bool usa_merge = (algoritmo == ALGORITMO_MERGE_SORT);
-    Historico *copia = usa_merge
-        ? ordenar_historico_merge_sort(historico, comparar, decrescente)
-        : ordenar_historico_insertion_sort(historico, comparar, decrescente);
+    Historico *copia = ordenar_historico_merge_sort(historico, comparar, decrescente);
 
     printf("==============================================================\n");
     printf(" RF11 - Relatorio de pedidos despachados\n");
-    printf(" Criterio: %s | Ordem: %s | Algoritmo: %s\n",
+    printf(" Criterio: %s | Ordem: %s | Algoritmo: Merge Sort\n",
            nome_criterio(comparar),
-           decrescente ? "decrescente" : "crescente",
-           usa_merge ? "Merge Sort" : "Insertion Sort");
+           decrescente ? "decrescente" : "crescente");
     printf("==============================================================\n\n");
 
     int total = 0;

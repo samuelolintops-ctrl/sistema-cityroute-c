@@ -194,8 +194,7 @@ Historico *ordenar_historico_insertion_sort(Historico *historico_original, Compa
  * Ordena uma copia do historico, imprime o relatorio e libera a copia.
  * O historico original nao e alterado.
  */
-void gerar_relatorio_ordenado(Historico *historico, ComparadorHistorico comparar, bool decrescente,
-                              AlgoritmoOrdenacao algoritmo);
+void gerar_relatorio_ordenado(Historico *historico, ComparadorHistorico comparar, bool decrescente);
 
 
 /* =============================================================================
