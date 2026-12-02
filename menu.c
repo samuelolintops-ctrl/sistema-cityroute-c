@@ -150,9 +150,9 @@ void menu_pedidos(Sistema *sys) {
                     // Zera todos os bytes da struct novo na memoria para evitar lixo e warnings
                     memset(&novo, 0, sizeof(Pedido_entrega));
                     novo.id_destino = id_dest;
-
                     novo.cod_rastreio = solicita_int("Codigo de rastreio: ", 1, INT_MAX);
-                    if (heap_existe_codigo(sys->pedidos_de_entrega_pendentes, novo.cod_rastreio)) {
+                    if (heap_existe_codigo(sys->pedidos_de_entrega_pendentes, novo.cod_rastreio) || 
+                        historico_existe_codigo(sys->pedidos_de_entrega_despachados, novo.cod_rastreio)) {
                         printf("\nErro: O codigo de rastreio %d ja possui pedido vinculado.\n", novo.cod_rastreio);
                     } else {
                         int prio = solicita_int("Prioridade (1-Expressa, 2-VIP, 3-Convencional): ", 1, 3);
