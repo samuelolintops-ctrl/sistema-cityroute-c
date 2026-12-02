@@ -142,10 +142,32 @@ typedef enum {
     ALGORITMO_INSERTION_SORT = 2
 } AlgoritmoOrdenacao;
 
-/* Aloca um no que aponta para 'p' e para 'prox'. */
+/*
+- Funcao: criar_no
+- Complexidade Temporal: O(1)
+- Aloca e retorna um novo no de historico contendo o pedido e o ponteiro para o proximo elemento fornecidos.
+ */
 Historico *criar_no(Pedido_entrega *p, Historico *prox);
+
+/*
+- Funcao: anexar_no_final
+- Complexidade Temporal: O(1)
+- Cria e anexa um novo no com o pedido ao final da lista encadeada, atualizando a cabeca e a cauda.
+ */
 void anexar_no_final(Historico **cabeca, Historico **cauda, Pedido_entrega *p);
+
+/*
+- Funcao: copiar_historico
+- Complexidade Temporal: O(n) pior caso
+- Retorna uma copia profunda de todo o historico original, duplicando cada no e seus respectivos dados de pedidos.
+ */
 Historico *copiar_historico(const Historico *original);
+
+/*
+- Funcao: duplicar_pedido
+- Complexidade Temporal: O(1)
+- Aloca memoria e retorna uma copia independente do pedido de entrega original fornecido.
+ */
 Pedido_entrega *duplicar_pedido(const Pedido_entrega *original);
 
 
