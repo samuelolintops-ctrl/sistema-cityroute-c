@@ -1,14 +1,13 @@
 /*
  * =============================================================================
- *  MODULO 4 - Relatorios, ordenacao, benchmark e carga de dados
+ *  MODULO 4 - Relatórios, Carga de Dados e Ordenação
  * -----------------------------------------------------------------------------
- *  Secoes deste arquivo (a documentacao das funcoes publicas esta no .h):
- *    1. Gerador pseudoaleatorio (apoio a RF12 e RF13)
- *    2. Ordenacao de listas (merge sort e insertion sort)
- *    3. RF11 - Relatorio ordenado
- *    4. RF12 - Comparacao de algoritmos
- *    5. RF13 - Carga inicial automatizada
- *    6. Menu do modulo
+ *  Secoes deste arquivo:
+ *    1. Gerador pseudoaleatorio (ajudo no RF14 e RF15)
+ *    2. Ordenacao de pedidos despachados (utilizando merge sort e insertion sort)
+ *    3. RF13 - Relatorio ordenado
+ *    4. RF14 - Comparacao de algoritmos
+ *    5. RF15 - Carga inicial automatizada
  * =============================================================================
  */
 

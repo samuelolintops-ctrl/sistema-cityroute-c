@@ -3,15 +3,14 @@
 
 /*
  * =============================================================================
- *  MODULO 4 - Relatorios, ordenacao, benchmark e carga de dados
+ *  MODULO 4 - Relatórios, Carga de Dados e Ordenação
  * -----------------------------------------------------------------------------
  *  Secoes deste arquivo:
- *    1. Gerador pseudoaleatorio (apoio a RF12 e RF13)
- *    2. Ordenacao de listas (merge sort e insertion sort)
- *    3. RF11 - Relatorio ordenado
- *    4. RF12 - Comparacao de algoritmos
- *    5. RF13 - Carga inicial automatizada
- *    6. Menu do modulo
+ *    1. Gerador pseudoaleatorio (ajudo no RF14 e RF15)
+ *    2. Ordenacao de pedidos despachados (utilizando merge sort e insertion sort)
+ *    3. RF13 - Relatorio ordenado
+ *    4. RF14 - Comparacao de algoritmos
+ *    5. RF15 - Carga inicial automatizada
  * =============================================================================
  */
 
@@ -24,7 +23,7 @@
  *  1. GERADOR PSEUDOALEATORIO
  * ---------------------------------------------------------------------------
  *  Gerador proprio (SplitMix64). Evita rand(): no Windows RAND_MAX = 32767, o que
- *  degrada sorteios em faixas grandes, e rand() e estado global do programa.
+ *  prejudica sorteios em faixas grandes, e rand() fica no estado global do programa.
  * ========================================================================== */
 
 /* Maior codigo de rastreio sorteado por gerador_pedido (faixa curta de proposito:
@@ -206,17 +205,5 @@ void comparar_algoritmos(ComparadorHistorico comparar, bool decrescente);
  * Imprime o que foi realmente inserido.
  */
 void carga_inicial_do_programa(Sistema *s);
-
-
-/* =============================================================================
- *  6. MENU DO MODULO
- * ========================================================================== */
-
-/*
- * Funcao: menu_relatorios_e_carga
- * Submenu do Modulo 4: relatorio ordenado (RF11), comparacao de algoritmos (RF12)
- * e carga inicial automatizada (RF13). Basta chamar a partir do menu principal.
- */
-void menu_relatorios_e_carga(Sistema *s);
 
 #endif // RELATORIO_ORDENACAO_H_INCLUDED
