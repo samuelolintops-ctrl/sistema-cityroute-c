@@ -26,8 +26,8 @@ void limpa_buffer(void){
 
 // Funcao para travar a tela e esperar confirmacao do usuario para prosseguir.
 void espera_enter(void){
-    printf("\nPressione \033[33mENTER\033[m para continuar...");
-    getchar();
+    printf("\nPressione ENTER para continuar...");
+    limpa_buffer();
 }
 
 

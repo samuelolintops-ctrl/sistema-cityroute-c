@@ -27,7 +27,7 @@ Historico *registrar_pedido_processado(Historico *cabeca, Pedido_entrega *p) {
 */
 void consultar_historico(Historico *cabeca){
     if (cabeca == NULL){
-        printf("Nao há pedidos registrado no histórico de despacho.\n");
+        printf("Nao ha pedidos registrados no historico de despacho.\n");
     }else{
         while(cabeca != NULL){
             imprimir_historico(cabeca);
@@ -83,9 +83,10 @@ void imprimir_historico(Historico *cabeca) {
     printf("Valor do pedido: %.2f\n", cabeca->dados_pedidos->valor);
     printf("Peso do pacote: %.2f\n", cabeca->dados_pedidos->peso_pacote);
     printf("Prioridade do pedido: ");
-    if(cabeca->dados_pedidos->prioridade == PRIORIDADE_CONVENCIONAL) printf("CONVENCIONAL\n");
-    else if(cabeca->dados_pedidos->prioridade == PRIORIDADE_EXPRESSA) printf("EXPRESSA\n");
-    else if(cabeca->dados_pedidos->prioridade == PRIORIDADE_VIP) printf("VIP\n");
+    if(cabeca->dados_pedidos->prioridade == PRIORIDADE_CONVENCIONAL) printf("CONVENCIONAL\n\n");
+    else if(cabeca->dados_pedidos->prioridade == PRIORIDADE_EXPRESSA) printf("EXPRESSA\n\n");
+    else if(cabeca->dados_pedidos->prioridade == PRIORIDADE_VIP) printf("VIP\n\n");
+    else printf("DESCONHECIDA\n\n");
 }
 
 /*
