@@ -277,30 +277,40 @@ void menu_historico(Sistema *sys) {
  *  MENU MODULO 4 - Relatorios, ordenacao, benchmark e carga de dados
  * -----------------------------------------------------------------------------
  */
-/* Submenus de criterio e ordem, usados pelo relatorio (RF11) e pelo benchmark (RF12).
-   Retorna false se o usuario escolheu "Voltar" em qualquer um deles. */
-static bool escolher_criterio_e_ordem(ComparadorHistorico *criterio, bool *decrescente) {
-    char *opcoes_criterio[] = {
-        "Codigo de rastreio",
-        "Valor do pedido",
-        "Voltar"
-     };
-    char *opcoes_ordem[] = { 
-        "Crescente", 
-        "Decrescente", 
-        "Voltar" 
-    };
+
+ /* Submenu de criterio e ordem, usados pelo relatorio (RF11) e pelo benchmark (RF12).
+   Retorna false se o usuario escolheu "Voltar". */
+static bool escolher_criterio(ComparadorHistorico *criterio) {
+    char *opcoes[] = { "Codigo de rastreio", "Valor do pedido", "Voltar" };
     limpa_tela();
     printf("=== CRITERIO DE ORDENACAO ===\n");
-    int opc = mostra_menu(opcoes_criterio, 3);
+    int opc = mostra_menu(opcoes, 3);
     if (opc == 0) return false;
     *criterio = (opc == 1) ? comparar_por_cod_rastreio : comparar_por_valor;
+    return true;
+}
 
+/* Submenu de criterio e ordem, usados pelo relatorio (RF11) e pelo benchmark (RF12).
+   Retorna false se o usuario escolheu "Voltar". */
+static bool escolher_sentido(bool *decrescente) {
+    char *opcoes[] = { "Crescente", "Decrescente", "Voltar" };
     limpa_tela();
     printf("=== SENTIDO DA ORDENACAO ===\n");
-    opc = mostra_menu(opcoes_ordem, 3);
+    int opc = mostra_menu(opcoes, 3);
     if (opc == 0) return false;
     *decrescente = (opc == 2);
+    return true;
+}
+
+/* Submenu de criterio e ordem, usados pelo relatorio (RF11) e pelo benchmark (RF12).
+   Retorna false se o usuario escolheu "Voltar". */
+static bool escolher_algoritmo(AlgoritmoOrdenacao *algoritmo) {
+    char *opcoes[] = { "Merge Sort", "Insertion Sort", "Voltar" };
+    limpa_tela();
+    printf("=== ALGORITMO DE ORDENACAO ===\n");
+    int opc = mostra_menu(opcoes, 3);
+    if (opc == 0) return false;
+    *algoritmo = (AlgoritmoOrdenacao)opc;
     return true;
 }
 
@@ -315,30 +325,59 @@ static void relatorio_ordenado(Sistema *sys) {
 
     ComparadorHistorico criterio;
     bool decrescente;
-    if (!escolher_criterio_e_ordem(&criterio, &decrescente)) return;
+    AlgoritmoOrdenacao algoritmo;
+    int etapa = 0;
 
-    char *opcoes_algoritmo[] = { "Merge Sort", "Insertion Sort", "Voltar" };
-    limpa_tela();
-    printf("=== ALGORITMO DE ORDENACAO ===\n");
-    int opc = mostra_menu(opcoes_algoritmo, 3);
-    if (opc == 0) return;
+    while (true) {
+        if (etapa == 0) {
+            if (!escolher_criterio(&criterio)) return; // Sai para o menu pai
+            etapa = 1;
+        } 
+        else if (etapa == 1) {
+            if (!escolher_sentido(&decrescente)) {
+                etapa = 0; // Volta para o Critério
+                continue;
+            }
+            etapa = 2;
+        } 
+        else if (etapa == 2) {
+            if (!escolher_algoritmo(&algoritmo)) {
+                etapa = 1; // Volta para o Sentido!
+                continue;
+            }
 
-    limpa_tela();
-    gerar_relatorio_ordenado(sys->pedidos_de_entrega_despachados, criterio, decrescente,
-                             (AlgoritmoOrdenacao)opc);
-    espera_enter();
+            limpa_tela();
+            gerar_relatorio_ordenado(sys->pedidos_de_entrega_despachados, criterio, decrescente, algoritmo);
+            espera_enter();
+            break; // Finaliza o fluxo com sucesso
+        }
+    }
 }
 
 /* RF12: Merge Sort x Insertion Sort com N = 100, 1.000 e 10.000. */
 static void comparar_algoritmos_menu(void) {
     ComparadorHistorico criterio;
     bool decrescente;
-    if (!escolher_criterio_e_ordem(&criterio, &decrescente)) return;
+    int etapa = 0;
 
-    limpa_tela();
-    printf("Executando (o Insertion Sort com N = 10000 pode levar alguns segundos)...\n\n");
-    comparar_algoritmos(criterio, decrescente);
-    espera_enter();
+    while (true) {
+        if (etapa == 0) {
+            if (!escolher_criterio(&criterio)) return; // Sai para o menu pai
+            etapa = 1;
+        } 
+        else if (etapa == 1) {
+            if (!escolher_sentido(&decrescente)) {
+                etapa = 0; // Volta para o Critério
+                continue;
+            }
+
+            limpa_tela();
+            printf("Executando (o Insertion Sort com N = 10000 pode levar alguns segundos)...\n\n");
+            comparar_algoritmos(criterio, decrescente);
+            espera_enter();
+            break; // Finaliza o fluxo com sucesso
+        }
+    }
 }
 
 /* RF13: popula pontos, pedidos pendentes e historico com dados aleatorios. */
