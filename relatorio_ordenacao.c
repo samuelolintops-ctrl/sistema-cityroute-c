@@ -15,6 +15,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 #include "relatorio_ordenacao.h"
 #include "bst.h"
@@ -51,6 +52,7 @@ double gerador_real(Gerador *g, double min, double max) {
 
 Pedido_entrega gerador_pedido(Gerador *g, int id_destino) {
     Pedido_entrega p;
+    memset(&p, 0, sizeof(Pedido_entrega));
     p.cod_rastreio  = gerador_intervalo(g, 1, GERADOR_MAX_COD_RASTREIO);
     p.prioridade    = (Prioridade)gerador_intervalo(g, PRIORIDADE_EXPRESSA, PRIORIDADE_CONVENCIONAL);
     p.ordem_chegada = 0;
@@ -437,15 +439,22 @@ static unsigned long proxima_ordem_despachados = 0;
 static void garantir_gerador_carga(void) {
     if (!gerador_carga_iniciado) {
         gerador_semear(&gerador_carga, (uint64_t)time(NULL));
+        contador_codigos = gerador_proximo(&gerador_carga);
         gerador_carga_iniciado = true;
     }
 }
 
 /* Codigo de rastreio unico: multiplicar por um numero impar e uma bijecao modulo 2^30,
-   entao o contador gera ate ~1 bilhao de codigos distintos com aparencia aleatoria. */
-static int proximo_codigo_rastreio(void) {
-    contador_codigos++;
-    return 1 + (int)((contador_codigos * 2654435761u) & 0x3FFFFFFFu);
+   entao o contador gera ate ~1 bilhao de codigos distintos com aparencia aleatoria.
+   Valida unicidade contra pedidos pendentes (heap) e despachados (historico), exatamente como dados reais. */
+static int proximo_codigo_rastreio(Sistema *s) {
+    int cod;
+    do {
+        contador_codigos++;
+        cod = 1 + (int)((contador_codigos * 2654435761u) & 0x3FFFFFFFu);
+    } while (heap_existe_codigo(s->pedidos_de_entrega_pendentes, cod) ||
+             consultar_pedido_historico(s->pedidos_de_entrega_despachados, cod, 0) != NULL);
+    return cod;
 }
 
 /* Cadastra ate 'max' pontos novos na arvore; guarda os IDs em ids[]. Retorna quantos entraram. */
@@ -478,7 +487,7 @@ static int carregar_pendentes(Sistema *s, const int ids[], int num_ids, int quan
     Pedido_entrega p;
     for (int i = 0; i < quantidade; i++) {
         p = gerador_pedido(&gerador_carga, ids[gerador_intervalo(&gerador_carga, 0, num_ids - 1)]);
-        p.cod_rastreio = proximo_codigo_rastreio();
+        p.cod_rastreio = proximo_codigo_rastreio(s);
         if (!heap_insere(s->pedidos_de_entrega_pendentes, p)) {  /* heap_insere define ordem_chegada */
             break;
         }
@@ -492,8 +501,12 @@ static int carregar_despachados(Sistema *s, const int ids[], int num_ids, int qu
 
     for (int i = 0; i < quantidade; i++) {
         p = gerador_pedido(&gerador_carga, ids[gerador_intervalo(&gerador_carga, 0, num_ids - 1)]);
-        p.cod_rastreio = proximo_codigo_rastreio();
-        p.ordem_chegada = proxima_ordem_despachados++;
+        p.cod_rastreio = proximo_codigo_rastreio(s);
+        if (s->pedidos_de_entrega_pendentes != NULL) {
+            p.ordem_chegada = s->pedidos_de_entrega_pendentes->proximo_ordem++;
+        } else {
+            p.ordem_chegada = proxima_ordem_despachados++;
+        }
         s->pedidos_de_entrega_despachados =
             registrar_pedido_processado(s->pedidos_de_entrega_despachados, duplicar_pedido(&p));
     }

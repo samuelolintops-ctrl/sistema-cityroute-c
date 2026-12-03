@@ -218,12 +218,13 @@ void comparar_algoritmos(ComparadorHistorico comparar, bool decrescente);
 
 /*
  * Funcao: carga_inicial_do_programa
- * Complexidade Temporal: O(P log P + M log M + D), com P pontos, M pedidos pendentes e D despachados
+ * Complexidade Temporal: O(P log P + (M + D) * (M + D + H)), com P pontos, M pendentes, D despachados e H ja existentes
  * Popula o sistema com pontos de entrega (arvore), pedidos pendentes (heap) e pedidos
- * despachados (historico) aleatorios. Modo incremental: chamadas repetidas acumulam dados.
- * Todo pedido aponta para um ponto que existe na arvore e tem codigo de rastreio unico
- * dentro da carga. Se a heap nao estiver inicializada, os pedidos pendentes sao pulados.
- * Imprime o que foi realmente inserido.
+ * despachados (historico) aleatorios nas mesmas estruturas e regras dos dados reais.
+ * Modo incremental: chamadas repetidas acumulam dados. Todo pedido aponta para um ponto
+ * existente na arvore, compartilha a sequencia ordem_chegada e tem codigo de rastreio
+ * unico em todo o sistema (heap e historico). Se a heap nao estiver inicializada, os
+ * pedidos pendentes sao pulados. Imprime o que foi realmente inserido.
  */
 void carga_inicial_do_programa(Sistema *s);
 

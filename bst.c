@@ -161,6 +161,7 @@ NoBST* cadastrar_ponto(NoBST* raiz, int id_ponto, char nome_local[TAM_NOME_LOCAL
         NoBST* novo = (NoBST*) malloc(sizeof(NoBST));
         verificar_alocacao(novo);
 
+        memset(&novo->dados, 0, sizeof(Ponto_entrega));
         novo->dados.id_ponto = id_ponto;
         novo->altura = 0;
         strncpy(novo->dados.nome_local, nome_local, TAM_NOME_LOCAL - 1);
@@ -321,4 +322,76 @@ NoBST* liberar_arvore(NoBST* raiz){
     free(raiz);
 
     return NULL;
+}
+
+static int salvar_pontos_bin_rec(NoBST* raiz, FILE *arq) {
+    /*
+     * Percorre recursivamente a arvore em pre-ordem e grava cada Ponto_entrega no arquivo binario.
+     * Parametros: raiz (no atual da arvore) e arq (ponteiro para arquivo binario aberto).
+     * Retorno: 1 em caso de sucesso, 0 em caso de erro de escrita.
+     */
+    if (raiz == NULL) {
+        return 1;
+    }
+
+    if (fwrite(&raiz->dados, sizeof(Ponto_entrega), 1, arq) != 1) {
+        return 0;
+    }
+
+    if (!salvar_pontos_bin_rec(raiz->esq, arq)) {
+        return 0;
+    }
+
+    return salvar_pontos_bin_rec(raiz->dir, arq);
+}
+
+int salvar_pontos_bin(NoBST* raiz, const char *nome_arquivo) {
+    /*
+     * Grava todos os pontos de entrega da arvore em um arquivo binario.
+     * Parametros: raiz (ponteiro para a raiz da arvore) e nome_arquivo (caminho do arquivo).
+     * Retorno: 1 em caso de sucesso, 0 em caso de erro ao abrir ou gravar o arquivo.
+     */
+    if (nome_arquivo == NULL) {
+        return 0;
+    }
+
+    FILE *arq = fopen(nome_arquivo, "wb");
+    if (arq == NULL) {
+        return 0;
+    }
+
+    int ok = salvar_pontos_bin_rec(raiz, arq);
+    fclose(arq);
+    return ok;
+}
+
+NoBST* carregar_pontos_bin(NoBST* raiz, const char *nome_arquivo) {
+    /*
+     * Le os pontos de entrega salvos em um arquivo binario e reconstroi a arvore BST/AVL.
+     * Parametros: raiz (ponteiro para a raiz atual da arvore) e nome_arquivo (caminho do arquivo).
+     * Retorno: ponteiro para a raiz atualizada da arvore.
+     */
+    if (nome_arquivo == NULL) {
+        return raiz;
+    }
+
+    FILE *arq = fopen(nome_arquivo, "rb");
+    if (arq == NULL) {
+        return raiz;
+    }
+
+    Ponto_entrega ponto_lido;
+    while (fread(&ponto_lido, sizeof(Ponto_entrega), 1, arq) == 1) {
+        ponto_lido.nome_local[TAM_NOME_LOCAL - 1] = '\0';
+        raiz = cadastrar_ponto(
+            raiz,
+            ponto_lido.id_ponto,
+            ponto_lido.nome_local,
+            ponto_lido.latitude,
+            ponto_lido.longitude
+        );
+    }
+
+    fclose(arq);
+    return raiz;
 }

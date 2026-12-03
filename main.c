@@ -7,6 +7,8 @@
 #include "relatorio_ordenacao.h"
 #include "util.h"
 
+#define ARQ_PONTOS_BIN    "pontos.bin"
+#define ARQ_PEDIDOS_BIN   "pedidos.bin"
 #define ARQ_HISTORICO_BIN "historico.bin"
 #define ARQ_HISTORICO_TXT "historico.txt"
 
@@ -23,10 +25,22 @@ int main(void) {
         return 1;
     }
 
-    // Carrega historico salvo anteriormente em disco (RF-17)
+    // Carrega pontos de entrega, pedidos pendentes e historico salvos anteriormente em disco
+    sys.arvore_pontos_de_entrega = carregar_pontos_bin(
+        sys.arvore_pontos_de_entrega, ARQ_PONTOS_BIN
+    );
+    carregar_pedidos_bin(sys.pedidos_de_entrega_pendentes, ARQ_PEDIDOS_BIN);
     sys.pedidos_de_entrega_despachados = carregar_historico_bin(
         sys.pedidos_de_entrega_despachados, ARQ_HISTORICO_BIN
     );
+
+    // Garante que proximo_ordem continue estritamente acima dos pedidos ja presentes no historico
+    for (Historico *h = sys.pedidos_de_entrega_despachados; h != NULL; h = h->prox) {
+        if (h->dados_pedidos != NULL &&
+            h->dados_pedidos->ordem_chegada >= sys.pedidos_de_entrega_pendentes->proximo_ordem) {
+            sys.pedidos_de_entrega_pendentes->proximo_ordem = h->dados_pedidos->ordem_chegada + 1;
+        }
+    }
 
     char *opcoes_principal[] = {
         "Pontos de Entrega",
@@ -60,7 +74,17 @@ int main(void) {
                 break;
             case 0:
                 limpa_tela();
-                // Persiste o historico em arquivo binario e texto ao encerrar
+                // Persiste pontos de entrega, pedidos pendentes e historico em disco ao encerrar
+                if (salvar_pontos_bin(sys.arvore_pontos_de_entrega, ARQ_PONTOS_BIN)) {
+                    printf("Pontos de entrega salvos em '%s'.\n", ARQ_PONTOS_BIN);
+                } else {
+                    printf("Aviso: Nao foi possivel salvar '%s'.\n", ARQ_PONTOS_BIN);
+                }
+                if (salvar_pedidos_bin(sys.pedidos_de_entrega_pendentes, ARQ_PEDIDOS_BIN)) {
+                    printf("Pedidos pendentes salvos em '%s'.\n", ARQ_PEDIDOS_BIN);
+                } else {
+                    printf("Aviso: Nao foi possivel salvar '%s'.\n", ARQ_PEDIDOS_BIN);
+                }
                 if (salvar_historico_bin(sys.pedidos_de_entrega_despachados, ARQ_HISTORICO_BIN)) {
                     printf("Historico salvo em '%s'.\n", ARQ_HISTORICO_BIN);
                 } else {

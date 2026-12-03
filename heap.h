@@ -116,4 +116,18 @@ int heap_existe_destino(Heap *h, int id_destino);
 */
 int heap_existe_codigo(Heap *h, int cod_rastreio);
 
+/*
+- Funcao: salvar_pedidos_bin
+- Complexidade Temporal: O(n) pior caso
+- Grava o contador proximo_ordem e os pedidos pendentes da heap em um arquivo binario. Retorna 1 em sucesso, 0 em falha.
+*/
+int salvar_pedidos_bin(Heap *h, const char *nome_arquivo);
+
+/*
+- Funcao: carregar_pedidos_bin
+- Complexidade Temporal: O(n log n) pior caso
+- Le os pedidos pendentes de um arquivo binario, preservando ordem_chegada e proximo_ordem, e reconstroi a heap. Retorna 1 em sucesso, 0 se nao existir ou falhar.
+*/
+int carregar_pedidos_bin(Heap *h, const char *nome_arquivo);
+
 #endif // HEAP_H_INCLUDED
