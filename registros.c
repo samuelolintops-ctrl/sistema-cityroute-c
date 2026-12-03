@@ -40,7 +40,7 @@ void consultar_historico(Historico *cabeca){
 - Verifica se existe algum pedido no historico com o codigo de rastreio informado.
 - Parametros: ponteiro para o inicio da lista (cabeca) e o codigo de rastreio (cod_rastreio).
 - Retorno: 1 se encontrar o codigo de rastreio no historico, 0 caso contrario.
-*/
+*
 int historico_existe_codigo(Historico *cabeca, int cod_rastreio) {
     while (cabeca != NULL) {
         if (cabeca->dados_pedidos != NULL && cabeca->dados_pedidos->cod_rastreio == cod_rastreio) {
@@ -49,14 +49,14 @@ int historico_existe_codigo(Historico *cabeca, int cod_rastreio) {
         cabeca = cabeca->prox;
     }
     return 0;
-}
+}*/
 
 /*
 - Realiza uma busca linear na lista encadeada pelo código de rastreamento e exibe o pedido se encontrado.
 - Parâmetros: ponteiro para o início da lista (cabeca) e o código de rastreio (cod_rastreio) a ser buscado.
 - Retorno: ponteiro para o nó encontrado, ou NULL caso o pedido não esteja no histórico.
 */
-Historico *consultar_pedido_historico(Historico *cabeca, int cod_rastreio) {
+Historico *consultar_pedido_historico(Historico *cabeca, int cod_rastreio, int flag) {
     while (cabeca != NULL && cabeca->dados_pedidos->cod_rastreio != cod_rastreio) {
         cabeca = cabeca->prox;
     }
@@ -66,7 +66,8 @@ Historico *consultar_pedido_historico(Historico *cabeca, int cod_rastreio) {
         return NULL;
     }
 
-    imprimir_historico(cabeca);
+    if(flag == 1) imprimir_historico(cabeca);
+    
     return cabeca;
 }
 

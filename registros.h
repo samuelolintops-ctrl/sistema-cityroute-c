@@ -29,7 +29,7 @@ int historico_existe_codigo(Historico *cabeca, int cod_rastreio);
 - Complexidade Temporal: O(n) pior caso
 - Realiza uma busca linear na lista pelo codigo de rastreamento.
  */
-Historico *consultar_pedido_historico(Historico *cabeca, int cod_rastreio);
+Historico *consultar_pedido_historico(Historico *cabeca, int cod_rastreio, int flag);
 
 /*
 - Funcao: liberar_historico
