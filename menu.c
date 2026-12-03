@@ -262,7 +262,7 @@ void menu_historico(Sistema *sys) {
 
             case 2: {
                 int cod_rastreio = solicita_int("Informe o codigo de rastreio do pedido: ", 1, INT_MAX);
-                consultar_pedido_historico(sys->pedidos_de_entrega_despachados, cod_rastreio);
+                consultar_pedido_historico(sys->pedidos_de_entrega_despachados, cod_rastreio,1);
                 espera_enter();
                 break;
             }
@@ -273,15 +273,20 @@ void menu_historico(Sistema *sys) {
     } while (opc != 0);
 }
 
- /* =============================================================================
- *  MENU MODULO 4 - Relatorios, ordenacao, benchmark e carga de dados
- * -----------------------------------------------------------------------------
- */
 
- /* Submenu de criterio e ordem, usados pelo relatorio (RF11) e pelo benchmark (RF12).
-   Retorna false se o usuario escolheu "Voltar". */
-static bool escolher_criterio(ComparadorHistorico *criterio) {
-    char *opcoes[] = { "Codigo de rastreio", "Valor do pedido", "Voltar" };
+/* Submenus de criterio e ordem, usados pelo relatorio (RF11) e pelo benchmark (RF12).
+   Retorna false se o usuario escolheu "Voltar" em qualquer um deles. */
+static bool escolher_criterio_e_ordem(ComparadorHistorico *criterio, bool *decrescente) {
+    char *opcoes_criterio[] = {
+        "Codigo de rastreio",
+        "Valor do pedido",
+        "Voltar"
+     };
+    char *opcoes_ordem[] = { 
+        "Crescente", 
+        "Decrescente", 
+        "Voltar" 
+    };
     limpa_tela();
     printf("=== CRITERIO DE ORDENACAO ===\n");
     int opc = mostra_menu(opcoes, 3);
