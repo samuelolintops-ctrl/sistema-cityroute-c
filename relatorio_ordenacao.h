@@ -3,15 +3,14 @@
 
 /*
  * =============================================================================
- *  MODULO 4 - Relatorios, ordenacao, benchmark e carga de dados
+ *  MODULO 4 - Relatórios, Carga de Dados e Ordenação
  * -----------------------------------------------------------------------------
  *  Secoes deste arquivo:
- *    1. Gerador pseudoaleatorio (apoio a RF12 e RF13)
- *    2. Ordenacao de listas (merge sort e insertion sort)
- *    3. RF11 - Relatorio ordenado
- *    4. RF12 - Comparacao de algoritmos
- *    5. RF13 - Carga inicial automatizada
- *    6. Menu do modulo
+ *    1. Gerador pseudoaleatorio (ajudo no RF14 e RF15)
+ *    2. Ordenacao de pedidos despachados (utilizando merge sort e insertion sort)
+ *    3. RF13 - Relatorio ordenado
+ *    4. RF14 - Comparacao de algoritmos
+ *    5. RF15 - Carga inicial automatizada
  * =============================================================================
  */
 
@@ -24,7 +23,7 @@
  *  1. GERADOR PSEUDOALEATORIO
  * ---------------------------------------------------------------------------
  *  Gerador proprio (SplitMix64). Evita rand(): no Windows RAND_MAX = 32767, o que
- *  degrada sorteios em faixas grandes, e rand() e estado global do programa.
+ *  prejudica sorteios em faixas grandes, e rand() fica no estado global do programa.
  * ========================================================================== */
 
 /* Maior codigo de rastreio sorteado por gerador_pedido (faixa curta de proposito:
@@ -143,10 +142,32 @@ typedef enum {
     ALGORITMO_INSERTION_SORT = 2
 } AlgoritmoOrdenacao;
 
-/* Aloca um no que aponta para 'p' e para 'prox'. */
+/*
+- Funcao: criar_no
+- Complexidade Temporal: O(1)
+- Aloca e retorna um novo no de historico contendo o pedido e o ponteiro para o proximo elemento fornecidos.
+ */
 Historico *criar_no(Pedido_entrega *p, Historico *prox);
+
+/*
+- Funcao: anexar_no_final
+- Complexidade Temporal: O(1)
+- Cria e anexa um novo no com o pedido ao final da lista encadeada, atualizando a cabeca e a cauda.
+ */
 void anexar_no_final(Historico **cabeca, Historico **cauda, Pedido_entrega *p);
+
+/*
+- Funcao: copiar_historico
+- Complexidade Temporal: O(n) pior caso
+- Retorna uma copia profunda de todo o historico original, duplicando cada no e seus respectivos dados de pedidos.
+ */
 Historico *copiar_historico(const Historico *original);
+
+/*
+- Funcao: duplicar_pedido
+- Complexidade Temporal: O(1)
+- Aloca memoria e retorna uma copia independente do pedido de entrega original fornecido.
+ */
 Pedido_entrega *duplicar_pedido(const Pedido_entrega *original);
 
 
@@ -173,8 +194,7 @@ Historico *ordenar_historico_insertion_sort(Historico *historico_original, Compa
  * Ordena uma copia do historico, imprime o relatorio e libera a copia.
  * O historico original nao e alterado.
  */
-void gerar_relatorio_ordenado(Historico *historico, ComparadorHistorico comparar, bool decrescente,
-                              AlgoritmoOrdenacao algoritmo);
+void gerar_relatorio_ordenado(Historico *historico, ComparadorHistorico comparar, bool decrescente);
 
 
 /* =============================================================================
@@ -206,17 +226,5 @@ void comparar_algoritmos(ComparadorHistorico comparar, bool decrescente);
  * Imprime o que foi realmente inserido.
  */
 void carga_inicial_do_programa(Sistema *s);
-
-
-/* =============================================================================
- *  6. MENU DO MODULO
- * ========================================================================== */
-
-/*
- * Funcao: menu_relatorios_e_carga
- * Submenu do Modulo 4: relatorio ordenado (RF11), comparacao de algoritmos (RF12)
- * e carga inicial automatizada (RF13). Basta chamar a partir do menu principal.
- */
-void menu_relatorios_e_carga(Sistema *s);
 
 #endif // RELATORIO_ORDENACAO_H_INCLUDED

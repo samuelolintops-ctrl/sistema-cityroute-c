@@ -1,14 +1,13 @@
 /*
  * =============================================================================
- *  MODULO 4 - Relatorios, ordenacao, benchmark e carga de dados
+ *  MODULO 4 - Relatórios, Carga de Dados e Ordenação
  * -----------------------------------------------------------------------------
- *  Secoes deste arquivo (a documentacao das funcoes publicas esta no .h):
- *    1. Gerador pseudoaleatorio (apoio a RF12 e RF13)
- *    2. Ordenacao de listas (merge sort e insertion sort)
- *    3. RF11 - Relatorio ordenado
- *    4. RF12 - Comparacao de algoritmos
- *    5. RF13 - Carga inicial automatizada
- *    6. Menu do modulo
+ *  Secoes deste arquivo:
+ *    1. Gerador pseudoaleatorio (ajudo no RF14 e RF15)
+ *    2. Ordenacao de pedidos despachados (utilizando merge sort e insertion sort)
+ *    3. RF13 - Relatorio ordenado
+ *    4. RF14 - Comparacao de algoritmos
+ *    5. RF15 - Carga inicial automatizada
  * =============================================================================
  */
 
@@ -276,24 +275,19 @@ Historico *ordenar_historico_insertion_sort(Historico *historico_original, Compa
     return insertion_sort_lista(copiar_historico(historico_original), comparar, decrescente, NULL);
 }
 
-void gerar_relatorio_ordenado(Historico *historico, ComparadorHistorico comparar, bool decrescente,
-                              AlgoritmoOrdenacao algoritmo) {
+void gerar_relatorio_ordenado(Historico *historico, ComparadorHistorico comparar, bool decrescente) {
     if (historico == NULL) {
         printf("Nao ha pedidos registrados no historico de despacho.\n");
         return;
     }
 
-    const bool usa_merge = (algoritmo == ALGORITMO_MERGE_SORT);
-    Historico *copia = usa_merge
-        ? ordenar_historico_merge_sort(historico, comparar, decrescente)
-        : ordenar_historico_insertion_sort(historico, comparar, decrescente);
+    Historico *copia = ordenar_historico_merge_sort(historico, comparar, decrescente);
 
     printf("==============================================================\n");
     printf(" RF11 - Relatorio de pedidos despachados\n");
-    printf(" Criterio: %s | Ordem: %s | Algoritmo: %s\n",
+    printf(" Criterio: %s | Ordem: %s | Algoritmo: Merge Sort\n",
            nome_criterio(comparar),
-           decrescente ? "decrescente" : "crescente",
-           usa_merge ? "Merge Sort" : "Insertion Sort");
+           decrescente ? "decrescente" : "crescente");
     printf("==============================================================\n\n");
 
     int total = 0;

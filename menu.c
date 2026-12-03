@@ -150,9 +150,9 @@ void menu_pedidos(Sistema *sys) {
                     // Zera todos os bytes da struct novo na memoria para evitar lixo e warnings
                     memset(&novo, 0, sizeof(Pedido_entrega));
                     novo.id_destino = id_dest;
-
                     novo.cod_rastreio = solicita_int("Codigo de rastreio: ", 1, INT_MAX);
-                    if (heap_existe_codigo(sys->pedidos_de_entrega_pendentes, novo.cod_rastreio)) {
+                    if (heap_existe_codigo(sys->pedidos_de_entrega_pendentes, novo.cod_rastreio) || 
+                        historico_existe_codigo(sys->pedidos_de_entrega_despachados, novo.cod_rastreio)) {
                         printf("\nErro: O codigo de rastreio %d ja possui pedido vinculado.\n", novo.cod_rastreio);
                     } else {
                         int prio = solicita_int("Prioridade (1-Expressa, 2-VIP, 3-Convencional): ", 1, 3);
@@ -161,7 +161,7 @@ void menu_pedidos(Sistema *sys) {
                         novo.valor = solicita_float("Valor do pedido (R$): ", 0.0f, 1000000.0f);
 
                         if (heap_insere(sys->pedidos_de_entrega_pendentes, novo)) {
-                            printf("\nPedido %d inserido na fila de prioridade!\n", novo.cod_rastreio);
+                            printf("\nPedido inserido na fila de prioridade!\n");
                         } else {
                             printf("\nErro ao inserir pedido na fila.\n");
                         }                        
@@ -188,6 +188,7 @@ void menu_pedidos(Sistema *sys) {
                 espera_enter();
                 break;
             }
+
             case 3: {
                 Pedido_entrega *prox = heap_consulta_prioritario(sys->pedidos_de_entrega_pendentes);
                 if (prox != NULL) {
@@ -199,11 +200,13 @@ void menu_pedidos(Sistema *sys) {
                 espera_enter();
                 break;
             }
+
             case 4: {
                 heap_exibir(sys->pedidos_de_entrega_pendentes);
                 espera_enter();
                 break;
             }
+
             case 5: { // Perfil ADM
                 if (sys->pedidos_de_entrega_pendentes == NULL || sys->pedidos_de_entrega_pendentes->tamanho == 0) {
                     printf("A fila de pedidos ja esta vazia.\n");
@@ -211,12 +214,10 @@ void menu_pedidos(Sistema *sys) {
                     int confirma = solicita_int("[PERFIL ADM] Confirma liberar TODOS os pedidos da fila? (1-Sim / 2-Nao): ", 1, 2);
                     if (confirma == 1) {
                         heap_destroi(sys->pedidos_de_entrega_pendentes);
-                        sys->pedidos_de_entrega_pendentes = (Heap *) malloc(sizeof(Heap));
-                        verificar_alocacao(sys->pedidos_de_entrega_pendentes);
 
                         // Reinicializa a estrutura da fila apos destrui-la
                         if (!heap_inicializa(sys->pedidos_de_entrega_pendentes, CAPACIDADE_INICIAL_HEAP)) {
-                            printf("\nErro critico ao reinicializar a fila de pedidos.\n");
+                            printf("\nErro ao reinicializar a fila de pedidos.\n");
                             exit(1);
                         }
                         printf("\nTodos os pedidos pendentes foram liberados.\n");
@@ -227,7 +228,6 @@ void menu_pedidos(Sistema *sys) {
                 espera_enter();
                 break;
             }
-
             case 0:
                 break;
         }
@@ -242,7 +242,7 @@ void menu_pedidos(Sistema *sys) {
 void menu_historico(Sistema *sys) {
     char *opcoes[] = {
         "Listar Pedidos do Historico",
-        "Consultar Pedido por id",
+        "Consultar Pedido por Codigo de Rastreio",
         "Voltar"
     };
     int qtd_opcoes = sizeof(opcoes) / sizeof(opcoes[0]);
@@ -289,15 +289,33 @@ static bool escolher_criterio_e_ordem(ComparadorHistorico *criterio, bool *decre
     };
     limpa_tela();
     printf("=== CRITERIO DE ORDENACAO ===\n");
-    int opc = mostra_menu(opcoes_criterio, 3);
+    int opc = mostra_menu(opcoes, 3);
     if (opc == 0) return false;
     *criterio = (opc == 1) ? comparar_por_cod_rastreio : comparar_por_valor;
+    return true;
+}
 
+/* Submenu de criterio e ordem, usados pelo relatorio (RF11) e pelo benchmark (RF12).
+   Retorna false se o usuario escolheu "Voltar". */
+static bool escolher_sentido(bool *decrescente) {
+    char *opcoes[] = { "Crescente", "Decrescente", "Voltar" };
     limpa_tela();
     printf("=== SENTIDO DA ORDENACAO ===\n");
-    opc = mostra_menu(opcoes_ordem, 3);
+    int opc = mostra_menu(opcoes, 3);
     if (opc == 0) return false;
     *decrescente = (opc == 2);
+    return true;
+}
+
+/* Submenu de criterio e ordem, usados pelo relatorio (RF11) e pelo benchmark (RF12).
+   Retorna false se o usuario escolheu "Voltar". */
+static bool escolher_algoritmo(AlgoritmoOrdenacao *algoritmo) {
+    char *opcoes[] = { "Merge Sort", "Insertion Sort", "Voltar" };
+    limpa_tela();
+    printf("=== ALGORITMO DE ORDENACAO ===\n");
+    int opc = mostra_menu(opcoes, 3);
+    if (opc == 0) return false;
+    *algoritmo = (AlgoritmoOrdenacao)opc;
     return true;
 }
 
@@ -312,30 +330,52 @@ static void relatorio_ordenado(Sistema *sys) {
 
     ComparadorHistorico criterio;
     bool decrescente;
-    if (!escolher_criterio_e_ordem(&criterio, &decrescente)) return;
+    int etapa = 0;
 
-    char *opcoes_algoritmo[] = { "Merge Sort", "Insertion Sort", "Voltar" };
-    limpa_tela();
-    printf("=== ALGORITMO DE ORDENACAO ===\n");
-    int opc = mostra_menu(opcoes_algoritmo, 3);
-    if (opc == 0) return;
+    while (true) {
+        if (etapa == 0) {
+            if (!escolher_criterio(&criterio)) return;
+            etapa = 1;
+        } 
+        else if (etapa == 1) {
+            if (!escolher_sentido(&decrescente)) {
+                etapa = 0;
+                continue;
+            }
 
-    limpa_tela();
-    gerar_relatorio_ordenado(sys->pedidos_de_entrega_despachados, criterio, decrescente,
-                             (AlgoritmoOrdenacao)opc);
-    espera_enter();
+            
+            limpa_tela();
+            gerar_relatorio_ordenado(sys->pedidos_de_entrega_despachados, criterio, decrescente);
+            espera_enter();
+            break;
+        }
+    }
 }
 
 /* RF12: Merge Sort x Insertion Sort com N = 100, 1.000 e 10.000. */
 static void comparar_algoritmos_menu(void) {
     ComparadorHistorico criterio;
     bool decrescente;
-    if (!escolher_criterio_e_ordem(&criterio, &decrescente)) return;
+    int etapa = 0;
 
-    limpa_tela();
-    printf("Executando (o Insertion Sort com N = 10000 pode levar alguns segundos)...\n\n");
-    comparar_algoritmos(criterio, decrescente);
-    espera_enter();
+    while (true) {
+        if (etapa == 0) {
+            if (!escolher_criterio(&criterio)) return; // Sai para o menu pai
+            etapa = 1;
+        } 
+        else if (etapa == 1) {
+            if (!escolher_sentido(&decrescente)) {
+                etapa = 0; // Volta para o Critério
+                continue;
+            }
+
+            limpa_tela();
+            printf("Executando (o Insertion Sort com N = 10000 pode levar alguns segundos)...\n\n");
+            comparar_algoritmos(criterio, decrescente);
+            espera_enter();
+            break; // Finaliza o fluxo com sucesso
+        }
+    }
 }
 
 /* RF13: popula pontos, pedidos pendentes e historico com dados aleatorios. */
