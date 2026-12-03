@@ -312,3 +312,100 @@ int heap_existe_codigo(Heap *h, int cod_rastreio){
     }
     return 0;
 }
+
+
+/*
+- Insere um pedido preservando sua ordem_chegada original (usado ao recarregar do arquivo binario).
+- Parametros: h (ponteiro para a Heap) e p (estrutura Pedido_entrega ja com ordem_chegada definida).
+- Retorno: 1 em caso de sucesso, 0 em caso de falha.
+*/
+static int heap_insere_com_ordem(Heap *h, Pedido_entrega p){
+    if(h == NULL || h->dados == NULL || h->tamanho < 0 || h->tamanho > h->capacidade || h->capacidade <= 0){
+        return 0;
+    }
+    if(h->capacidade == h->tamanho){
+        if(h->capacidade > INT_MAX / 2) return 0;
+        int nova_capacidade = h->capacidade * 2;
+        Pedido_entrega *temp = realloc(h->dados, sizeof(Pedido_entrega) * (size_t)nova_capacidade);
+        verificar_alocacao(temp);
+        h->dados = temp;
+        h->capacidade = nova_capacidade;
+    }
+    if(p.ordem_chegada >= h->proximo_ordem){
+        h->proximo_ordem = p.ordem_chegada + 1;
+    }
+    h->dados[h->tamanho] = p;
+    h->tamanho += 1;
+    heap_subir(h, h->tamanho - 1);
+    return 1;
+}
+
+
+/*
+- Grava o contador proximo_ordem e os pedidos pendentes da heap em um arquivo binario.
+- Parametros: h (ponteiro para a Heap) e nome_arquivo (caminho do arquivo binario).
+- Retorno: 1 em caso de sucesso, 0 em caso de erro ao abrir ou gravar o arquivo.
+*/
+int salvar_pedidos_bin(Heap *h, const char *nome_arquivo){
+    if(h == NULL || nome_arquivo == NULL){
+        return 0;
+    }
+
+    FILE *arq = fopen(nome_arquivo, "wb");
+    if(arq == NULL){
+        return 0;
+    }
+
+    if(fwrite(&h->proximo_ordem, sizeof(unsigned long), 1, arq) != 1){
+        fclose(arq);
+        return 0;
+    }
+
+    if(h->tamanho > 0 && h->dados != NULL){
+        if(fwrite(h->dados, sizeof(Pedido_entrega), (size_t)h->tamanho, arq) != (size_t)h->tamanho){
+            fclose(arq);
+            return 0;
+        }
+    }
+
+    fclose(arq);
+    return 1;
+}
+
+
+/*
+- Le os pedidos pendentes salvos em um arquivo binario e reconstroi a fila de prioridade.
+- Parametros: h (ponteiro para a Heap inicializada) e nome_arquivo (caminho do arquivo binario).
+- Retorno: 1 em caso de sucesso, 0 se o arquivo nao existir ou ocorrer falha na leitura.
+*/
+int carregar_pedidos_bin(Heap *h, const char *nome_arquivo){
+    if(h == NULL || h->dados == NULL || nome_arquivo == NULL){
+        return 0;
+    }
+
+    FILE *arq = fopen(nome_arquivo, "rb");
+    if(arq == NULL){
+        return 0;
+    }
+
+    unsigned long proximo_ordem_salvo = 0;
+    if(fread(&proximo_ordem_salvo, sizeof(unsigned long), 1, arq) != 1){
+        fclose(arq);
+        return 0;
+    }
+
+    if(proximo_ordem_salvo > h->proximo_ordem){
+        h->proximo_ordem = proximo_ordem_salvo;
+    }
+
+    Pedido_entrega pedido_lido;
+    while(fread(&pedido_lido, sizeof(Pedido_entrega), 1, arq) == 1){
+        if(!heap_insere_com_ordem(h, pedido_lido)){
+            fclose(arq);
+            return 0;
+        }
+    }
+
+    fclose(arq);
+    return 1;
+}

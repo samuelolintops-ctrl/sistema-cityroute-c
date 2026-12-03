@@ -18,16 +18,9 @@ Historico *registrar_pedido_processado(Historico *cabeca, Pedido_entrega *p);
 void consultar_historico(Historico *cabeca);
 
 /*
-- Funcao: historico_existe_codigo
-- Complexidade Temporal: O(n) pior caso
-- Realiza uma busca linear na lista pelo codigo de rastreamento.
- */
-int historico_existe_codigo(Historico *cabeca, int cod_rastreio);
-
-/*
 - Funcao: consultar_pedido_historico
 - Complexidade Temporal: O(n) pior caso
-- Realiza uma busca linear na lista pelo codigo de rastreamento.
+- Realiza uma busca linear na lista pelo codigo de rastreamento (flag == 1 exibe o resultado/mensagem; flag == 0 faz busca silenciosa).
  */
 Historico *consultar_pedido_historico(Historico *cabeca, int cod_rastreio, int flag);
 

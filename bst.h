@@ -88,8 +88,20 @@ NoBST* remover_ponto(NoBST* raiz, int id_ponto);
 */ 
 NoBST* liberar_arvore(NoBST* raiz); 
 
+/*
+* Funcao: salvar_pontos_bin
+* Complexidade Temporal: O(n)
+* Grava todos os pontos de entrega da arvore em um arquivo binario (percurso pre-ordem).
+* Retorna 1 em sucesso, 0 em falha.
+*/
+int salvar_pontos_bin(NoBST* raiz, const char *nome_arquivo);
 
-
+/*
+* Funcao: carregar_pontos_bin
+* Complexidade Temporal: O(n log n) medio / O(n log n) pior caso
+* Le os pontos de entrega de um arquivo binario e reconstroi a arvore BST/AVL.
+*/
+NoBST* carregar_pontos_bin(NoBST* raiz, const char *nome_arquivo);
 
 #endif //  BST_H_INCLUDED
 

@@ -37,37 +37,24 @@ void consultar_historico(Historico *cabeca){
 }
 
 /*
-- Verifica se existe algum pedido no historico com o codigo de rastreio informado.
-- Parametros: ponteiro para o inicio da lista (cabeca) e o codigo de rastreio (cod_rastreio).
-- Retorno: 1 se encontrar o codigo de rastreio no historico, 0 caso contrario.
-*
-int historico_existe_codigo(Historico *cabeca, int cod_rastreio) {
-    while (cabeca != NULL) {
-        if (cabeca->dados_pedidos != NULL && cabeca->dados_pedidos->cod_rastreio == cod_rastreio) {
-            return 1;
-        }
-        cabeca = cabeca->prox;
-    }
-    return 0;
-}*/
-
-/*
-- Realiza uma busca linear na lista encadeada pelo código de rastreamento e exibe o pedido se encontrado.
-- Parâmetros: ponteiro para o início da lista (cabeca) e o código de rastreio (cod_rastreio) a ser buscado.
+- Realiza uma busca linear na lista encadeada pelo código de rastreamento e exibe o pedido se encontrado (quando flag == 1).
+- Parâmetros: ponteiro para o início da lista (cabeca), código de rastreio (cod_rastreio) e flag (1 para imprimir, 0 para busca silenciosa).
 - Retorno: ponteiro para o nó encontrado, ou NULL caso o pedido não esteja no histórico.
 */
 Historico *consultar_pedido_historico(Historico *cabeca, int cod_rastreio, int flag) {
-    while (cabeca != NULL && cabeca->dados_pedidos->cod_rastreio != cod_rastreio) {
+    while (cabeca != NULL && (cabeca->dados_pedidos == NULL || cabeca->dados_pedidos->cod_rastreio != cod_rastreio)) {
         cabeca = cabeca->prox;
     }
 
     if (cabeca == NULL) {
-        printf("Pedido nao registrado no historico de despacho.\n");
+        if (flag == 1) {
+            printf("Pedido nao registrado no historico de despacho.\n");
+        }
         return NULL;
     }
 
-    if(flag == 1) imprimir_historico(cabeca);
-    
+    if (flag == 1) imprimir_historico(cabeca);
+
     return cabeca;
 }
 
@@ -116,6 +103,9 @@ Historico *carregar_historico_bin(Historico *cabeca, const char *nome_arquivo) {
         return cabeca;
     }
 
+    Historico *nova_cabeca = NULL;
+    Historico *nova_cauda = NULL;
+
     while (1) {
         Pedido_entrega *pedido_lido = (Pedido_entrega *) malloc(sizeof(Pedido_entrega));
         verificar_alocacao(pedido_lido);
@@ -125,10 +115,26 @@ Historico *carregar_historico_bin(Historico *cabeca, const char *nome_arquivo) {
             break;
         }
 
-        cabeca = registrar_pedido_processado(cabeca, pedido_lido);
+        Historico *novo = (Historico *) malloc(sizeof(Historico));
+        verificar_alocacao(novo);
+        novo->dados_pedidos = pedido_lido;
+        novo->prox = NULL;
+
+        if (nova_cauda == NULL) {
+            nova_cabeca = novo;
+        } else {
+            nova_cauda->prox = novo;
+        }
+        nova_cauda = novo;
     }
 
     fclose(arq);
+
+    if (nova_cauda != NULL) {
+        nova_cauda->prox = cabeca;
+        return nova_cabeca;
+    }
+
     return cabeca;
 }
 

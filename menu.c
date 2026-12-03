@@ -142,7 +142,7 @@ void menu_pedidos(Sistema *sys) {
 
         switch (opc) {
             case 1: {
-                int id_dest = solicita_int("ID do ponto de destino: ", 1, INT_MAX);
+                int id_dest = solicita_int("\nID do ponto de destino: ", 1, INT_MAX);
                 if (buscar_ponto(sys->arvore_pontos_de_entrega, id_dest) == NULL) {
                     printf("\nErro: O ponto de destino %d nao esta cadastrado.\n", id_dest);
                 } else {
@@ -150,15 +150,15 @@ void menu_pedidos(Sistema *sys) {
                     // Zera todos os bytes da struct novo na memoria para evitar lixo e warnings
                     memset(&novo, 0, sizeof(Pedido_entrega));
                     novo.id_destino = id_dest;
-                    novo.cod_rastreio = solicita_int("Codigo de rastreio: ", 1, INT_MAX);
-                    if (heap_existe_codigo(sys->pedidos_de_entrega_pendentes, novo.cod_rastreio) || 
-                        historico_existe_codigo(sys->pedidos_de_entrega_despachados, novo.cod_rastreio)) {
+                    novo.cod_rastreio = solicita_int("\nCodigo de rastreio: ", 1, INT_MAX);
+                    if (heap_existe_codigo(sys->pedidos_de_entrega_pendentes, novo.cod_rastreio) ||
+                        consultar_pedido_historico(sys->pedidos_de_entrega_despachados, novo.cod_rastreio, 0) != NULL) {
                         printf("\nErro: O codigo de rastreio %d ja possui pedido vinculado.\n", novo.cod_rastreio);
                     } else {
-                        int prio = solicita_int("Prioridade (1-Expressa, 2-VIP, 3-Convencional): ", 1, 3);
+                        int prio = solicita_int("\nPrioridade (1-Expressa, 2-VIP, 3-Convencional): ", 1, 3);
                         novo.prioridade = (Prioridade) prio;
-                        novo.peso_pacote = solicita_float("Peso do pacote (kg): ", 0.01f, 10000.0f);
-                        novo.valor = solicita_float("Valor do pedido (R$): ", 0.0f, 1000000.0f);
+                        novo.peso_pacote = solicita_float("\nPeso do pacote (kg): ", 0.01f, 10000.0f);
+                        novo.valor = solicita_float("\nValor do pedido (R$): ", 0.0f, 1000000.0f);
 
                         if (heap_insere(sys->pedidos_de_entrega_pendentes, novo)) {
                             printf("\nPedido inserido na fila de prioridade!\n");
@@ -273,7 +273,19 @@ void menu_historico(Sistema *sys) {
     } while (opc != 0);
 }
 
-/* Submenu de criterio e ordem, usados pelo relatorio (RF11) e pelo benchmark (RF12).
+/* Submenu de criterio, usado pelo relatorio (RF11) e pelo benchmark (RF12).
+   Retorna false se o usuario escolheu "Voltar". */
+static bool escolher_criterio(ComparadorHistorico *criterio) {
+    char *opcoes[] = { "Codigo de rastreio", "Valor do pedido", "Voltar" };
+    limpa_tela();
+    printf("=== CRITERIO DE ORDENACAO ===\n");
+    int opc = mostra_menu(opcoes, 3);
+    if (opc == 0) return false;
+    *criterio = (opc == 1) ? comparar_por_cod_rastreio : comparar_por_valor;
+    return true;
+}
+
+/* Submenu de sentido, usado pelo relatorio (RF11) e pelo benchmark (RF12).
    Retorna false se o usuario escolheu "Voltar". */
 static bool escolher_sentido(bool *decrescente) {
     char *opcoes[] = { "Crescente", "Decrescente", "Voltar" };
@@ -282,18 +294,6 @@ static bool escolher_sentido(bool *decrescente) {
     int opc = mostra_menu(opcoes, 3);
     if (opc == 0) return false;
     *decrescente = (opc == 2);
-    return true;
-}
-
-/* Submenu de criterio e ordem, usados pelo relatorio (RF11) e pelo benchmark (RF12).
-   Retorna false se o usuario escolheu "Voltar". */
-static bool escolher_algoritmo(AlgoritmoOrdenacao *algoritmo) {
-    char *opcoes[] = { "Merge Sort", "Insertion Sort", "Voltar" };
-    limpa_tela();
-    printf("=== ALGORITMO DE ORDENACAO ===\n");
-    int opc = mostra_menu(opcoes, 3);
-    if (opc == 0) return false;
-    *algoritmo = (AlgoritmoOrdenacao)opc;
     return true;
 }
 
