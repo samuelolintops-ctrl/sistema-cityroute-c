@@ -273,28 +273,6 @@ void menu_historico(Sistema *sys) {
     } while (opc != 0);
 }
 
-
-/* Submenus de criterio e ordem, usados pelo relatorio (RF11) e pelo benchmark (RF12).
-   Retorna false se o usuario escolheu "Voltar" em qualquer um deles. */
-static bool escolher_criterio_e_ordem(ComparadorHistorico *criterio, bool *decrescente) {
-    char *opcoes_criterio[] = {
-        "Codigo de rastreio",
-        "Valor do pedido",
-        "Voltar"
-     };
-    char *opcoes_ordem[] = { 
-        "Crescente", 
-        "Decrescente", 
-        "Voltar" 
-    };
-    limpa_tela();
-    printf("=== CRITERIO DE ORDENACAO ===\n");
-    int opc = mostra_menu(opcoes, 3);
-    if (opc == 0) return false;
-    *criterio = (opc == 1) ? comparar_por_cod_rastreio : comparar_por_valor;
-    return true;
-}
-
 /* Submenu de criterio e ordem, usados pelo relatorio (RF11) e pelo benchmark (RF12).
    Retorna false se o usuario escolheu "Voltar". */
 static bool escolher_sentido(bool *decrescente) {
