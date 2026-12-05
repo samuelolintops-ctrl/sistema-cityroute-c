@@ -4,10 +4,14 @@
 #include "util.h"
 
 
+/* =============================================================================
+ *  1. OPERACOES PRINCIPAIS DO HISTORICO
+ * ========================================================================== */
+
 /*
-- Insere um pedido processado no início da lista encadeada do histórico.
-- Parâmetros: ponteiro para o início da lista (cabeca) e o Pedido_entrega a ser registrado.
-- Retorno: ponteiro para o novo início da lista encadeada (nova_cabeca).
+- Insere um pedido processado no inicio da lista encadeada do historico.
+- Parametros: cabeca (ponteiro para o inicio da lista) e p (ponteiro para Pedido_entrega a ser registrado).
+- Retorno: ponteiro para o novo inicio da lista encadeada (nova_cabeca).
 */
 Historico *registrar_pedido_processado(Historico *cabeca, Pedido_entrega *p) {
     if (p == NULL) {
@@ -21,25 +25,9 @@ Historico *registrar_pedido_processado(Historico *cabeca, Pedido_entrega *p) {
 }
 
 /*
-- Percorre toda a lista encadeada imprimindo os pedidos já despachados.
-- Parâmetros: ponteiro para o início da lista encadeada (cabeca).
-- Retorno: nenhum (void).
-*/
-void consultar_historico(Historico *cabeca){
-    if (cabeca == NULL){
-        printf("Nao ha pedidos registrados no historico de despacho.\n");
-    }else{
-        while(cabeca != NULL){
-            imprimir_historico(cabeca);
-            cabeca = cabeca->prox;
-        }
-    }
-}
-
-/*
-- Realiza uma busca linear na lista encadeada pelo código de rastreamento e exibe o pedido se encontrado (quando flag == 1).
-- Parâmetros: ponteiro para o início da lista (cabeca), código de rastreio (cod_rastreio) e flag (1 para imprimir, 0 para busca silenciosa).
-- Retorno: ponteiro para o nó encontrado, ou NULL caso o pedido não esteja no histórico.
+- Realiza uma busca linear na lista encadeada pelo codigo de rastreamento e exibe o pedido se encontrado (quando flag == 1).
+- Parametros: cabeca (ponteiro para o inicio da lista), cod_rastreio (codigo de rastreio) e flag (1 para imprimir, 0 para busca silenciosa).
+- Retorno: ponteiro para o no encontrado, ou NULL caso o pedido nao esteja no historico.
 */
 Historico *consultar_pedido_historico(Historico *cabeca, int cod_rastreio, int flag) {
     while (cabeca != NULL && (cabeca->dados_pedidos == NULL || cabeca->dados_pedidos->cod_rastreio != cod_rastreio)) {
@@ -59,27 +47,8 @@ Historico *consultar_pedido_historico(Historico *cabeca, int cod_rastreio, int f
 }
 
 /*
-- Imprime os detalhes (código de rastreio, valor, peso e prioridade) de um único pedido processado.
-- Parâmetros: ponteiro para o nó do histórico (cabeca) a ser exibido.
-- Retorno: nenhum (void).
-*/
-void imprimir_historico(Historico *cabeca) {
-    if (cabeca == NULL || cabeca->dados_pedidos == NULL) {
-        return;
-    }
-    printf("Codigo de rastreio: %d\n", cabeca->dados_pedidos->cod_rastreio);
-    printf("Valor do pedido: %.2f\n", cabeca->dados_pedidos->valor);
-    printf("Peso do pacote: %.2f\n", cabeca->dados_pedidos->peso_pacote);
-    printf("Prioridade do pedido: ");
-    if(cabeca->dados_pedidos->prioridade == PRIORIDADE_CONVENCIONAL) printf("CONVENCIONAL\n\n");
-    else if(cabeca->dados_pedidos->prioridade == PRIORIDADE_EXPRESSA) printf("EXPRESSA\n\n");
-    else if(cabeca->dados_pedidos->prioridade == PRIORIDADE_VIP) printf("VIP\n\n");
-    else printf("DESCONHECIDA\n\n");
-}
-
-/*
-- Varre toda a lista encadeada liberando a memória alocada de cada nó com free().
-- Parâmetros: ponteiro para o início da lista encadeada (cabeca).
+- Varre toda a lista encadeada liberando a memoria alocada de cada no e de seu pedido com free().
+- Parametros: cabeca (ponteiro para o inicio da lista encadeada).
 - Retorno: nenhum (void).
 */
 void liberar_historico(Historico *cabeca) {
@@ -92,12 +61,169 @@ void liberar_historico(Historico *cabeca) {
     }
 }
 
+
+/* =============================================================================
+ *  2. CONSULTAS AUXILIARES DO HISTORICO
+ * ========================================================================== */
+
 /*
-- Lê os pedidos salvos de um arquivo binário e reconstrói a lista encadeada do histórico.
-- Parâmetros: ponteiro para o início da lista atual (cabeca) e o nome do arquivo.
-- Retorno: ponteiro para a nova cabeça da lista carregada.
+- Conta a quantidade de pedidos validos presentes na lista encadeada do historico.
+- Parametros: cabeca (ponteiro para o inicio da lista encadeada).
+- Retorno: inteiro representando o total de registros validos.
 */
-Historico *carregar_historico_bin(Historico *cabeca, const char *nome_arquivo) {
+int historico_contar(Historico *cabeca) {
+    int total = 0;
+    for (Historico *atual = cabeca; atual != NULL; atual = atual->prox) {
+        if (atual->dados_pedidos != NULL) {
+            total++;
+        }
+    }
+    return total;
+}
+
+/*
+- Calcula o proximo valor seguro de ordem_chegada acima de todos os registros ja presentes no historico.
+- Parametros: cabeca (ponteiro para o inicio da lista de pedidos despachados).
+- Retorno: valor unsigned long estritamente maior que todas as ordens registradas no historico.
+*/
+unsigned long historico_proxima_ordem(Historico *cabeca) {
+    unsigned long proximo = 0;
+    for (Historico *atual = cabeca; atual != NULL; atual = atual->prox) {
+        if (atual->dados_pedidos != NULL && atual->dados_pedidos->ordem_chegada >= proximo) {
+            proximo = atual->dados_pedidos->ordem_chegada + 1;
+        }
+    }
+    return proximo;
+}
+
+/*
+- Percorre a lista do historico e retorna o maior codigo de rastreio cadastrado.
+- Parametros: cabeca (ponteiro para o inicio da lista encadeada).
+- Retorno: inteiro correspondente ao maior cod_rastreio ou 0 se a lista estiver vazia.
+*/
+int historico_maior_codigo(Historico *cabeca) {
+    int maior = 0;
+    for (Historico *atual = cabeca; atual != NULL; atual = atual->prox) {
+        if (atual->dados_pedidos != NULL && atual->dados_pedidos->cod_rastreio > maior) {
+            maior = atual->dados_pedidos->cod_rastreio;
+        }
+    }
+    return maior;
+}
+
+
+/* =============================================================================
+ *  3. IMPRESSAO E EXIBICAO PAGINADA (E AUXILIAR DE PAGINACAO)
+ * ========================================================================== */
+
+/*
+- Imprime os detalhes (codigo de rastreio, valor, peso e prioridade) de um unico pedido processado.
+- Parametros: cabeca (ponteiro para o no do historico a ser exibido).
+- Retorno: nenhum (void).
+*/
+void imprimir_historico(Historico *cabeca) {
+    if (cabeca == NULL || cabeca->dados_pedidos == NULL) {
+        return;
+    }
+    printf("Codigo de rastreio: %d\n", cabeca->dados_pedidos->cod_rastreio);
+    printf("Valor do pedido: %.2f\n", cabeca->dados_pedidos->valor);
+    printf("Peso do pacote: %.2f\n", cabeca->dados_pedidos->peso_pacote);
+    printf("Prioridade do pedido: %s\n\n", nome_prioridade(cabeca->dados_pedidos->prioridade));
+}
+
+/*
+- Percorre toda a lista encadeada imprimindo os pedidos ja despachados.
+- Parametros: cabeca (ponteiro para o inicio da lista encadeada).
+- Retorno: nenhum (void).
+*/
+void consultar_historico(Historico *cabeca) {
+    if (cabeca == NULL) {
+        printf("Nao ha pedidos registrados no historico de despacho.\n");
+    } else {
+        while (cabeca != NULL) {
+            imprimir_historico(cabeca);
+            cabeca = cabeca->prox;
+        }
+    }
+}
+
+/*
+- Funcao auxiliar interna: imprime uma linha formatada de pedido despachado na listagem paginada do historico.
+- Parametros: contexto (vetor de ponteiros para Historico) e indice (posicao na listagem).
+- Retorno: nenhum (void).
+*/
+void imprimir_linha_historico(void *contexto, int indice) {
+    Historico **lista = (Historico **) contexto;
+    imprimir_linha_pedido(lista[indice]->dados_pedidos, indice + 1, "");
+}
+
+/*
+- Exibe qualquer lista de historico com navegacao paginada no terminal usando titulo e subtitulo configuraveis.
+- Parametros: cabeca (inicio da lista), titulo (titulo da tela), subtitulo (informacao opcional ou NULL) e itens_por_pagina (quantidade por pagina).
+- Retorno: nenhum (void).
+*/
+void exibir_historico_paginado(Historico *cabeca, char *titulo, char *subtitulo, int itens_por_pagina) {
+    int total = historico_contar(cabeca);
+
+    if (total == 0) {
+        printf("Nao ha pedidos registrados no historico de despacho.\n");
+        espera_enter();
+        return;
+    }
+
+    Historico **indice = (Historico **) malloc(sizeof(Historico *) * (size_t)total);
+    verificar_alocacao(indice);
+
+    int pos = 0;
+    for (Historico *atual = cabeca; atual != NULL; atual = atual->prox) {
+        if (atual->dados_pedidos != NULL) {
+            indice[pos] = atual;
+            pos++;
+        }
+    }
+
+    exibir_paginado(
+        titulo,
+        subtitulo,
+        " #     | Rastreio   | Prioridade   | Destino  | Peso(kg) | Valor(R$)  | Ordem",
+        "-------+------------+--------------+----------+----------+------------+--------",
+        indice,
+        total,
+        itens_por_pagina,
+        imprimir_linha_historico
+    );
+
+    free(indice);
+}
+
+/*
+- Exibe os pedidos registrados no historico de despacho com navegacao paginada no terminal.
+- Parametros: cabeca (ponteiro para o inicio da lista encadeada) e itens_por_pagina (quantidade de itens por pagina).
+- Retorno: nenhum (void).
+*/
+void consultar_historico_paginado(Historico *cabeca, int itens_por_pagina) {
+    exibir_historico_paginado(
+        cabeca,
+        "HISTORICO DE PEDIDOS DESPACHADOS",
+        NULL,
+        itens_por_pagina
+    );
+}
+
+
+/* =============================================================================
+ *  4. PERSISTENCIA EM ARQUIVOS (BINARIO E TEXTO)
+ * ========================================================================== */
+
+/*
+- Le os pedidos salvos de um arquivo binario e reconstroi a lista encadeada do historico.
+- Parametros: cabeca (ponteiro para o inicio da lista atual) e nome_arquivo (caminho do arquivo).
+- Retorno: ponteiro para a nova cabeca da lista carregada.
+*/
+Historico *carregar_historico_bin(Historico *cabeca, char *nome_arquivo) {
+    if (nome_arquivo == NULL) {
+        return cabeca;
+    }
     FILE *arq = fopen(nome_arquivo, "rb");
     if (arq == NULL) {
         return cabeca;
@@ -139,11 +265,14 @@ Historico *carregar_historico_bin(Historico *cabeca, const char *nome_arquivo) {
 }
 
 /*
-- Grava os pedidos do histórico em um arquivo binário.
-- Parâmetros: ponteiro para o início da lista (cabeca) e o nome do arquivo.
-- Retorno: 1 em caso de sucesso, ou 0 em caso de erro ao abrir o arquivo.
+- Grava os pedidos do historico em um arquivo binario.
+- Parametros: cabeca (ponteiro para o inicio da lista) e nome_arquivo (caminho do arquivo).
+- Retorno: 1 em caso de sucesso, ou 0 em caso de erro ao abrir ou gravar o arquivo.
 */
-int salvar_historico_bin(Historico *cabeca, const char *nome_arquivo) {
+int salvar_historico_bin(Historico *cabeca, char *nome_arquivo) {
+    if (nome_arquivo == NULL) {
+        return 0;
+    }
     FILE *arq = fopen(nome_arquivo, "wb");
     if (arq == NULL) {
         return 0; // Falha ao abrir/criar o arquivo
@@ -166,11 +295,14 @@ int salvar_historico_bin(Historico *cabeca, const char *nome_arquivo) {
 }
 
 /*
-- Salva todos os pedidos da lista encadeada do histórico em um arquivo de texto.
-- Parâmetros: ponteiro para o início da lista (cabeca) e o nome do arquivo.
+- Salva todos os pedidos da lista encadeada do historico em um arquivo de texto.
+- Parametros: cabeca (ponteiro para o inicio da lista) e nome_arquivo (caminho do arquivo).
 - Retorno: 1 em caso de sucesso, ou 0 em caso de erro ao abrir o arquivo.
 */
-int salvar_historico_txt(Historico *cabeca, const char *nome_arquivo) {
+int salvar_historico_txt(Historico *cabeca, char *nome_arquivo) {
+    if (nome_arquivo == NULL) {
+        return 0;
+    }
     FILE *arq = fopen(nome_arquivo, "w");
     if (arq == NULL) {
         return 0; // Falha ao abrir/criar o arquivo

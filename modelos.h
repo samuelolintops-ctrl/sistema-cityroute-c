@@ -3,7 +3,32 @@
 
 #include <stdbool.h>
 
-#define TAM_NOME_LOCAL 81
+#define TAM_NOME_LOCAL   81
+#define TAM_LOGIN        32
+#define TAM_NOME_USUARIO 64
+#define TAM_SENHA        64
+
+// Constantes para perfis de acesso dos usuarios
+typedef enum{
+    PERFIL_ADMIN = 1,
+    PERFIL_DESPACHANTE = 2,
+    PERFIL_ANALISTA = 3
+} PerfilUsuario;
+
+// Representa um usuario cadastrado no sistema
+typedef struct usuario{
+    char login[TAM_LOGIN];
+    char nome[TAM_NOME_USUARIO];
+    char senha[TAM_SENHA];
+    PerfilUsuario perfil;
+} Usuario;
+
+// Vetor dinamico de usuarios cadastrados
+typedef struct tabela_usuarios{
+    Usuario *dados;
+    int tamanho;
+    int capacidade;
+} TabelaUsuarios;
 
 // Constantes para niveis de prioridade
 typedef enum{
@@ -58,9 +83,11 @@ typedef int (*ComparadorHistorico)(Historico *, Historico *, bool decrescente);
 
 // Consolidação dos entrypoints para estruturas de dados de armazenamento em memoria
 typedef struct sistema {
-    NoBST   *arvore_pontos_de_entrega;
-    Heap      *pedidos_de_entrega_pendentes;
-    Historico *pedidos_de_entrega_despachados;
+    NoBST          *arvore_pontos_de_entrega;
+    Heap           *pedidos_de_entrega_pendentes;
+    Historico      *pedidos_de_entrega_despachados;
+    TabelaUsuarios *usuarios;
+    Usuario        *usuario_logado;
 } Sistema;
 
 
