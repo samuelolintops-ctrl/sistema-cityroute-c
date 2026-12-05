@@ -127,10 +127,13 @@ void heap_descer(Heap *pheap, int i){
 /*
 - Funcao auxiliar interna: insere um pedido preservando sua ordem_chegada e dobrando a capacidade quando necessario.
 - Parametros: h (ponteiro para a Heap) e p (estrutura Pedido_entrega ja com ordem_chegada definida).
-- Retorno: 1 em caso de sucesso, 0 em caso de falha.
+- Retorno: 1 em caso de sucesso, 0 em caso de falha ou dados invalidos.
 */
 int heap_insere_com_ordem(Heap *h, Pedido_entrega p){
     if(h == NULL || h->dados == NULL || h->tamanho < 0 || h->tamanho > h->capacidade || h->capacidade <= 0){
+        return 0;
+    }
+    if(p.valor <= 0.0 || p.peso_pacote <= 0.0){
         return 0;
     }
     if(h->capacidade == h->tamanho){
@@ -299,7 +302,7 @@ void heap_exibir_paginado(Heap *h, int itens_por_pagina){
     }
 
     exibir_paginado(
-        "FILA DE PEDIDOS PENDENTES (ESTRUTURA MIN-HEAP)",
+        "FILA DE PEDIDOS PENDENTES",
         "Obs.: Posicao 1 [PROX] indica o proximo pedido prioritario a ser despachado.",
         " Pos   | Rastreio   | Prioridade   | Destino  | Peso(kg) | Valor(R$)  | Ordem",
         "-------+------------+--------------+----------+----------+------------+--------------",

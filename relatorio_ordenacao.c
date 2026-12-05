@@ -1,16 +1,3 @@
-/*
- * =============================================================================
- *  MODULO 4 - Relatorios, Carga de Dados e Ordenacao
- * -----------------------------------------------------------------------------
- *  Secoes deste arquivo:
- *    1. Comparadores e contadores auxiliares
- *    2. Algoritmos de ordenacao e verificacao (Merge Sort e Insertion Sort)
- *    3. Copia do historico e relatorio ordenado (RF-13)
- *    4. Comparacao de algoritmos / benchmark (RF-14)
- *    5. Carga inicial automatizada / variavel (RF-15)
- * =============================================================================
- */
-
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -242,7 +229,7 @@ bool listas_identicas(Historico *a, Historico *b) {
 
 
 /* =============================================================================
- *  3. COPIA DO HISTORICO E RELATORIO ORDENADO (RF-13)
+ *  3. COPIA DO HISTORICO E RELATORIO ORDENADO 
  * ========================================================================== */
 
 /*
@@ -310,8 +297,7 @@ Historico *copiar_historico(Historico *original) {
 - Parametros: historico_original (lista fonte), comparar (criterio) e decrescente (sentido).
 - Retorno: ponteiro para a copia ordenada (liberar com liberar_historico).
 */
-Historico *ordenar_historico_merge_sort(Historico *historico_original, ComparadorHistorico comparar,
-                                        bool decrescente) {
+Historico *ordenar_historico_merge_sort(Historico *historico_original, ComparadorHistorico comparar, bool decrescente) {
     return merge_sort_lista(copiar_historico(historico_original), comparar, decrescente, NULL);
 }
 
@@ -320,8 +306,7 @@ Historico *ordenar_historico_merge_sort(Historico *historico_original, Comparado
 - Parametros: historico_original (lista fonte), comparar (criterio) e decrescente (sentido).
 - Retorno: ponteiro para a copia ordenada (liberar com liberar_historico).
 */
-Historico *ordenar_historico_insertion_sort(Historico *historico_original, ComparadorHistorico comparar,
-                                            bool decrescente) {
+Historico *ordenar_historico_insertion_sort(Historico *historico_original, ComparadorHistorico comparar, bool decrescente) {
     return insertion_sort_lista(copiar_historico(historico_original), comparar, decrescente, NULL);
 }
 
@@ -340,10 +325,7 @@ void gerar_relatorio_ordenado(Historico *historico, ComparadorHistorico comparar
     Historico *copia = ordenar_historico_merge_sort(historico, comparar, decrescente);
 
     char subtitulo[128];
-    snprintf(subtitulo, sizeof(subtitulo),
-             "Criterio: %s | Ordem: %s",
-             nome_criterio(comparar),
-             decrescente ? "decrescente" : "crescente");
+    snprintf(subtitulo, sizeof(subtitulo),"Criterio: %s | Ordem: %s", nome_criterio(comparar), decrescente ? "decrescente" : "crescente");
 
     exibir_historico_paginado(
         copia,
@@ -357,7 +339,7 @@ void gerar_relatorio_ordenado(Historico *historico, ComparadorHistorico comparar
 
 
 /* =============================================================================
- *  4. COMPARACAO DE ALGORITMOS / BENCHMARK (RF-14)
+ *  4. COMPARACAO DE ALGORITMOS / BENCHMARK 
  * ========================================================================== */
 
 /*
@@ -474,9 +456,13 @@ Pedido_entrega criar_pedido_carga(int cod_rastreio, int id_destino, int indice) 
     p.cod_rastreio  = cod_rastreio;
     p.prioridade    = (Prioridade)((indice % 3) + 1);
     p.ordem_chegada = 0;
-    p.peso_pacote   = 0.5f + (float)((indice * 13 + cod_rastreio) % 500) / 10.0f;
-    p.id_destino    = id_destino;
-    p.valor         = 10.0f + (float)((indice * 37 + cod_rastreio * 11) % 9900) / 10.0f;
+
+    long long base_peso  = (long long)indice * 13LL + (long long)cod_rastreio;
+    long long base_valor = (long long)indice * 37LL + (long long)cod_rastreio * 11LL;
+
+    p.peso_pacote = 0.5f + (float)(llabs(base_peso) % 500) / 10.0f;
+    p.id_destino  = id_destino;
+    p.valor       = 10.0f + (float)(llabs(base_valor) % 9900) / 10.0f;
     return p;
 }
 

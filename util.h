@@ -82,6 +82,20 @@ void le_string(char mensagem[], char string[], size_t tam);
 */
 void le_string_nao_vazia(char mensagem[], char string[], size_t tam);
 
+/*
+- Funcao: string_para_minusculo
+- Complexidade Temporal: O(n), onde n e o tamanho da string.
+- Converte todos os caracteres alfabeticos de uma string para minusculo (in-place).
+*/
+void string_para_minusculo(char *str);
+
+/*
+- Funcao: string_para_title
+- Complexidade Temporal: O(n), onde n e o tamanho da string.
+- Formata uma string no padrao Title Case, colocando a primeira letra de cada palavra em maiusculo e as demais em minusculo.
+*/
+void string_para_title(char *str);
+
 
 /* =============================================================================
  *  3. MENUS E EXIBICAO PAGINADA

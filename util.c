@@ -3,6 +3,9 @@
 #include <string.h>
 #include <limits.h>
 #include <ctype.h>
+#include <ctype.h>
+#include <stdbool.h>
+
 #include "util.h"
 
 
@@ -169,6 +172,43 @@ void le_string_nao_vazia(char mensagem[], char string[], size_t tam){
     }
 }
 
+/*
+- Converte todos os caracteres alfabeticos de uma string para minusculo, modificando a string original diretamente.
+- Parametros: str (ponteiro para a string terminada em nulo a ser convertida).
+- Retorno: nenhum (void).
+*/
+void string_para_minusculo(char *str) {
+    if (!str) return;
+
+    for (int i = 0; str[i] != '\0'; i++) {
+        str[i] = (char)tolower((unsigned char)str[i]);
+    }
+}
+
+/*
+- Formata uma string no padrao Title Case, tornando maiuscula a letra inicial de cada palavra separada por espaco e minusculas as letras restantes.
+- Parametros: str (ponteiro para a string terminada em nulo a ser formatada).
+- Retorno: nenhum (void).
+*/
+void string_para_title(char *str) {
+    if (!str) return;
+
+    bool inicio_palavra = true;
+
+    for (int i = 0; str[i] != '\0'; i++) {
+        unsigned char c = (unsigned char)str[i];
+
+        if (isspace(c)) {
+            inicio_palavra = true;
+        } else if (inicio_palavra) {
+            str[i] = (char)toupper(c);
+            inicio_palavra = false;
+        } else {
+            str[i] = (char)tolower(c);
+        }
+    }
+}
+
 
 /* =============================================================================
  *  3. MENUS E EXIBICAO PAGINADA
@@ -231,8 +271,8 @@ void exibir_paginado(char *titulo,
         if(subtitulo != NULL && subtitulo[0] != '\0'){
             printf(" %s\n", subtitulo);
         }
-        printf(" Pagina %d de %d | Exibindo %d-%d de %d registro(s) | %d por pagina\n",
-               pagina_atual, total_paginas, inicio + 1, fim, total_itens, por_pagina);
+        printf(" Pagina %d de %d | Exibindo %d-%d de %d registro(s)\n",
+               pagina_atual, total_paginas, inicio + 1, fim, total_itens);
         printf("==================================================================================\n");
 
         if(cabecalho_tabela != NULL){
@@ -247,7 +287,7 @@ void exibir_paginado(char *titulo,
         }
 
         printf("==================================================================================\n");
-        printf(" 1. Proxima pagina | 2. Pagina anterior | 3. Ir para pagina | 0. Voltar\n");
+        printf(" 1. Proxima pagina | 2. Pagina anterior | 3. Selecionar pagina | 0. Voltar\n");
         printf("==================================================================================\n");
 
         opc = solicita_int("Escolha uma opcao: ", 0, 3);

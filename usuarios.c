@@ -47,7 +47,7 @@ void usuarios_destroi(TabelaUsuarios *t){
  * ========================================================================== */
 
 /*
-- Funcao auxiliar interna: localiza o indice de um usuario na tabela atraves do login exato.
+- Funcao auxiliar interna: localiza o indice de um usuario na tabela atraves do login (insensivel a maiusculas/minusculas).
 - Parametros: t (ponteiro para TabelaUsuarios) e login (string de identificacao do usuario).
 - Retorno: indice inteiro no vetor dados, ou -1 caso nao exista.
 */
@@ -55,14 +55,22 @@ int usuario_buscar_indice(TabelaUsuarios *t, char *login){
     if(t == NULL || t->dados == NULL || login == NULL){
         return -1;
     }
+    if(strlen(login) >= TAM_LOGIN){
+        return -1;
+    }
+
+    char login_busca[TAM_LOGIN];
+    strncpy(login_busca, login, TAM_LOGIN - 1);
+    login_busca[TAM_LOGIN - 1] = '\0';
+    string_para_minusculo(login_busca);
+
     for(int i = 0; i < t->tamanho; i++){
-        if(strcmp(t->dados[i].login, login) == 0){
+        if(strcmp(t->dados[i].login, login_busca) == 0){
             return i;
         }
     }
     return -1;
 }
-
 /*
 - Busca um usuario na tabela atraves do login exato.
 - Parametros: t (ponteiro para TabelaUsuarios) e login (string de identificacao do usuario).
@@ -95,7 +103,7 @@ int usuario_contar_perfil(TabelaUsuarios *t, PerfilUsuario perfil){
 }
 
 /*
-- Cadastra um novo usuario na tabela dinamica, evitando logins duplicados e dobrando capacidade se necessario.
+- Cadastra um novo usuario na tabela dinamica, padronizando login em minusculo e nome em Title Case.
 - Parametros: t (ponteiro para TabelaUsuarios), login (identificador unico), nome (nome completo), senha (senha de acesso) e perfil (nivel de permissao).
 - Retorno: 1 em caso de sucesso, 0 em caso de dados invalidos ou login ja existente.
 */
@@ -124,10 +132,15 @@ int usuario_cadastrar(TabelaUsuarios *t, char *login, char *nome, char *senha, P
 
     Usuario novo;
     memset(&novo, 0, sizeof(Usuario));
+
     strncpy(novo.login, login, TAM_LOGIN - 1);
     novo.login[TAM_LOGIN - 1] = '\0';
+    string_para_minusculo(novo.login);
+
     strncpy(novo.nome, nome, TAM_NOME_USUARIO - 1);
     novo.nome[TAM_NOME_USUARIO - 1] = '\0';
+    string_para_title(novo.nome);
+
     strncpy(novo.senha, senha, TAM_SENHA - 1);
     novo.senha[TAM_SENHA - 1] = '\0';
     novo.perfil = perfil;

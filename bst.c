@@ -105,6 +105,10 @@ NoBST* rotacao_direita(NoBST* raiz){
     return nova_raiz;
 }
 
+/* =============================================================================
+ *  2. OPERACOES PRINCIPAIS DA BST
+ * ========================================================================== */
+
 /*
 - Verifica o fator de balanceamento do no e aplica rotacoes simples ou duplas (AVL).
 - Parametros: raiz (ponteiro para o no da arvore NoBST a ser balanceado).
@@ -145,7 +149,7 @@ NoBST* balancear_no_bst(NoBST* raiz){
  * ========================================================================== */
 
 /*
-- Insere um novo ponto de entrega na arvore sem permitir IDs duplicados e rebalanceia a estrutura.
+- Insere um novo ponto de entrega na arvore sem permitir IDs duplicados, formatando o nome em Title Case e rebalanceando a estrutura.
 - Parametros: raiz (ponteiro para a raiz da arvore), id_ponto (codigo unico), nome_local (nome do local), latitude e longitude (coordenadas).
 - Retorno: ponteiro para a raiz atualizada da arvore NoBST.
 */
@@ -158,8 +162,11 @@ NoBST* cadastrar_ponto(NoBST* raiz, int id_ponto, char nome_local[TAM_NOME_LOCAL
         memset(&novo->dados, 0, sizeof(Ponto_entrega));
         novo->dados.id_ponto = id_ponto;
         novo->altura = 0;
+
         strncpy(novo->dados.nome_local, nome_local, TAM_NOME_LOCAL - 1);
         novo->dados.nome_local[TAM_NOME_LOCAL - 1] = '\0'; // Garante o fim da string
+        string_para_title(novo->dados.nome_local);
+
         novo->dados.latitude = latitude;
         novo->dados.longitude = longitude;
 
