@@ -918,14 +918,14 @@ int executar_sessao_usuario(Sistema *sys) {
     };
     char *opcoes_despachante[] = {
         "Pedidos e Fila de Despacho",
-        "Pontos de Entrega (Consulta)",
-        "Historico de Pedidos (Meus Despachos)",
+        "Consultar Pontos de Entrega",
+        "Meus Despachos - Historico de Pedidos",
         "Alterar Minha Senha",
         "Trocar de Usuario (Logout)",
         "Sair do Sistema"
     };
     char *opcoes_analista[] = {
-        "Pontos de Entrega (Consulta)",
+        "Consultar Pontos de Entrega",
         "Historico de Pedidos",
         "Relatorios e Analise de Desempenho",
         "Alterar Minha Senha",
