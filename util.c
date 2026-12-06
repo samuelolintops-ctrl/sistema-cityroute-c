@@ -159,7 +159,8 @@ void le_string_nao_vazia(char mensagem[], char string[], size_t tam){
             return;
         }
         int tem_conteudo = 0;
-        for(size_t i = 0; string[i] != '\0'; i++){
+        size_t i;
+        for(i = 0; string[i] != '\0'; i++){
             if(!isspace((unsigned char)string[i])){
                 tem_conteudo = 1;
                 break;
@@ -180,7 +181,8 @@ void le_string_nao_vazia(char mensagem[], char string[], size_t tam){
 void string_para_minusculo(char *str) {
     if (!str) return;
 
-    for (int i = 0; str[i] != '\0'; i++) {
+    int i;
+    for (i = 0; str[i] != '\0'; i++) {
         str[i] = (char)tolower((unsigned char)str[i]);
     }
 }
@@ -194,8 +196,9 @@ void string_para_title(char *str) {
     if (!str) return;
 
     bool inicio_palavra = true;
+    int i;
 
-    for (int i = 0; str[i] != '\0'; i++) {
+    for (i = 0; str[i] != '\0'; i++) {
         unsigned char c = (unsigned char)str[i];
 
         if (isspace(c)) {
@@ -221,7 +224,8 @@ void string_para_title(char *str) {
 */
 int mostra_menu(char **lista_opcoes, int tam_list){
     int opc;
-    for (int i = 0; i < tam_list - 1; i++) {
+    int i;
+    for (i = 0; i < tam_list - 1; i++) {
         printf("\n%d. %s", i + 1, lista_opcoes[i]);
     }
     if (tam_list > 0) {
@@ -282,7 +286,8 @@ void exibir_paginado(char *titulo,
             printf("%s\n", separador_tabela);
         }
 
-        for(int i = inicio; i < fim; i++){
+        int i;
+        for(i = inicio; i < fim; i++){
             imprimir_item(contexto, i);
         }
 

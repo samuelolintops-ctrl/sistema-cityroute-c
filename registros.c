@@ -74,7 +74,8 @@ void liberar_historico(Historico *cabeca) {
 */
 int historico_contar(Historico *cabeca) {
     int total = 0;
-    for (Historico *atual = cabeca; atual != NULL; atual = atual->prox) {
+    Historico *atual;
+    for (atual = cabeca; atual != NULL; atual = atual->prox) {
         if (atual->dados_pedidos != NULL) {
             total++;
         }
@@ -89,7 +90,8 @@ int historico_contar(Historico *cabeca) {
 */
 unsigned long historico_proxima_ordem(Historico *cabeca) {
     unsigned long proximo = 0;
-    for (Historico *atual = cabeca; atual != NULL; atual = atual->prox) {
+    Historico *atual;
+    for (atual = cabeca; atual != NULL; atual = atual->prox) {
         if (atual->dados_pedidos != NULL && atual->dados_pedidos->ordem_chegada >= proximo) {
             proximo = atual->dados_pedidos->ordem_chegada + 1;
         }
@@ -104,7 +106,8 @@ unsigned long historico_proxima_ordem(Historico *cabeca) {
 */
 int historico_maior_codigo(Historico *cabeca) {
     int maior = 0;
-    for (Historico *atual = cabeca; atual != NULL; atual = atual->prox) {
+    Historico *atual;
+    for (atual = cabeca; atual != NULL; atual = atual->prox) {
         if (atual->dados_pedidos != NULL && atual->dados_pedidos->cod_rastreio > maior) {
             maior = atual->dados_pedidos->cod_rastreio;
         }
@@ -193,7 +196,8 @@ void exibir_historico_paginado(Historico *cabeca, char *titulo, char *subtitulo,
     verificar_alocacao(indice);
 
     int pos = 0;
-    for (Historico *atual = cabeca; atual != NULL; atual = atual->prox) {
+    Historico *atual;
+    for (atual = cabeca; atual != NULL; atual = atual->prox) {
         if (atual->dados_pedidos != NULL) {
             indice[pos] = atual;
             pos++;
@@ -240,7 +244,8 @@ void consultar_historico_paginado_por_despachante(Historico *cabeca, char *login
     }
 
     int total = 0;
-    for (Historico *atual = cabeca; atual != NULL; atual = atual->prox) {
+    Historico *atual;
+    for (atual = cabeca; atual != NULL; atual = atual->prox) {
         if (atual->dados_pedidos != NULL &&
             strcmp(atual->dados_pedidos->login_despachante, login_despachante) == 0) {
             total++;
@@ -257,7 +262,7 @@ void consultar_historico_paginado_por_despachante(Historico *cabeca, char *login
     verificar_alocacao(indice);
 
     int pos = 0;
-    for (Historico *atual = cabeca; atual != NULL; atual = atual->prox) {
+    for (atual = cabeca; atual != NULL; atual = atual->prox) {
         if (atual->dados_pedidos != NULL &&
             strcmp(atual->dados_pedidos->login_despachante, login_despachante) == 0) {
             indice[pos++] = atual;
