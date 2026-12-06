@@ -516,6 +516,8 @@ int carregar_despachados(Sistema *s, int ids[], int num_ids, int quantidade, int
 
     for (int i = 0; i < quantidade; i++) {
         Pedido_entrega p = criar_pedido_carga((*prox_cod)++, ids[i % num_ids], i);
+        strncpy(p.nome_despachante, "Sistema (Carga)", TAM_NOME_USUARIO - 1);
+        p.nome_despachante[TAM_NOME_USUARIO - 1] = '\0';
         if (s->pedidos_de_entrega_pendentes != NULL) {
             p.ordem_chegada = s->pedidos_de_entrega_pendentes->proximo_ordem++;
         } else {

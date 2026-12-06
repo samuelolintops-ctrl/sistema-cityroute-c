@@ -359,6 +359,11 @@ void menu_pedidos(Sistema *sys) {
                 verificar_alocacao(despachado);
 
                 if (heap_remove_prioritario(sys->pedidos_de_entrega_pendentes, despachado) == 1) {
+                    strncpy(despachado->login_despachante, sys->usuario_logado->login, TAM_LOGIN - 1);
+                    despachado->login_despachante[TAM_LOGIN - 1] = '\0';
+                    strncpy(despachado->nome_despachante, sys->usuario_logado->nome, TAM_NOME_USUARIO - 1);
+                    despachado->nome_despachante[TAM_NOME_USUARIO - 1] = '\0';
+
                     sys->pedidos_de_entrega_despachados = registrar_pedido_processado(
                         sys->pedidos_de_entrega_despachados, despachado
                     );
@@ -436,11 +441,7 @@ void menu_historico(Sistema *sys) {
     if (sys == NULL || sys->usuario_logado == NULL) return;
 
     PerfilUsuario perfil = sys->usuario_logado->perfil;
-    if (perfil != PERFIL_ADMIN && perfil != PERFIL_ANALISTA) {
-        printf("Acesso negado: seu perfil nao possui permissao para consultar o historico.\n");
-        espera_enter();
-        return;
-    }
+    int apenas_proprios = (perfil == PERFIL_DESPACHANTE);
 
     char *opcoes[] = {
         "Listar Pedidos do Historico",
@@ -458,12 +459,31 @@ void menu_historico(Sistema *sys) {
 
         switch (opc) {
             case 1:
-                consultar_historico_paginado(sys->pedidos_de_entrega_despachados, PAGINACAO_ITENS_PADRAO);
+                if (apenas_proprios) {
+                    consultar_historico_paginado_por_despachante(
+                        sys->pedidos_de_entrega_despachados,
+                        sys->usuario_logado->login,
+                        sys->usuario_logado->nome,
+                        PAGINACAO_ITENS_PADRAO
+                    );
+                } else {
+                    consultar_historico_paginado(sys->pedidos_de_entrega_despachados, PAGINACAO_ITENS_PADRAO);
+                }
                 break;
 
             case 2: {
                 int cod_rastreio = solicita_int("Informe o codigo de rastreio do pedido: ", 1, INT_MAX);
-                consultar_pedido_historico(sys->pedidos_de_entrega_despachados, cod_rastreio, 1);
+                if (apenas_proprios) {
+                    Historico *encontrado = consultar_pedido_historico(sys->pedidos_de_entrega_despachados, cod_rastreio, 0);
+                    if (encontrado != NULL && encontrado->dados_pedidos != NULL &&
+                        strcmp(encontrado->dados_pedidos->login_despachante, sys->usuario_logado->login) == 0) {
+                        imprimir_historico(encontrado);
+                    } else {
+                        printf("Pedido nao registrado no seu historico de despacho.\n");
+                    }
+                } else {
+                    consultar_pedido_historico(sys->pedidos_de_entrega_despachados, cod_rastreio, 1);
+                }
                 espera_enter();
                 break;
             }
@@ -899,6 +919,7 @@ int executar_sessao_usuario(Sistema *sys) {
     char *opcoes_despachante[] = {
         "Pedidos e Fila de Despacho",
         "Pontos de Entrega (Consulta)",
+        "Historico de Pedidos (Meus Despachos)",
         "Alterar Minha Senha",
         "Trocar de Usuario (Logout)",
         "Sair do Sistema"
@@ -958,8 +979,9 @@ int executar_sessao_usuario(Sistema *sys) {
             switch (opc) {
                 case 1: menu_pedidos(sys); break;
                 case 2: menu_ponto_entrega(sys); break;
-                case 3: menu_alterar_propria_senha(sys); break;
-                case 4:
+                case 3: menu_historico(sys); break;
+                case 4: menu_alterar_propria_senha(sys); break;
+                case 5:
                     sys->usuario_logado = NULL;
                     return 1; // Logout
             }

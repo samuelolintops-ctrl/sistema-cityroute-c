@@ -428,6 +428,8 @@ int carregar_pedidos_bin(Heap *h, char *nome_arquivo){
 
     Pedido_entrega pedido_lido;
     while(fread(&pedido_lido, sizeof(Pedido_entrega), 1, arq) == 1){
+        pedido_lido.login_despachante[TAM_LOGIN - 1] = '\0';
+        pedido_lido.nome_despachante[TAM_NOME_USUARIO - 1] = '\0';
         if(!heap_insere_com_ordem(h, pedido_lido)){
             fclose(arq);
             return 0;
