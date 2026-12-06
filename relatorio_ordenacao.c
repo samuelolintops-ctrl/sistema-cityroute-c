@@ -103,8 +103,7 @@ Historico *dividir_lista(Historico *inicio) {
 - Parametros: esq (primeira sublista), dir (segunda sublista), comparar (criterio), decrescente (sentido) e est (estatisticas opcionais).
 - Retorno: ponteiro para a cabeca da lista intercalada.
 */
-Historico *intercalar(Historico *esq, Historico *dir, ComparadorHistorico comparar,
-                      bool decrescente, EstatisticasOrdenacao *est) {
+Historico *intercalar(Historico *esq, Historico *dir, ComparadorHistorico comparar, bool decrescente, EstatisticasOrdenacao *est) {
     Historico sentinela = { NULL, NULL };
     Historico *cauda = &sentinela;
 
@@ -131,8 +130,7 @@ Historico *intercalar(Historico *esq, Historico *dir, ComparadorHistorico compar
 - Parametros: inicio (cabeca da lista), comparar (criterio), decrescente (sentido) e est (contadores opcionais ou NULL).
 - Retorno: ponteiro para a nova cabeca da lista ordenada.
 */
-Historico *merge_sort_lista(Historico *inicio, ComparadorHistorico comparar, bool decrescente,
-                            EstatisticasOrdenacao *est) {
+Historico *merge_sort_lista(Historico *inicio, ComparadorHistorico comparar, bool decrescente, EstatisticasOrdenacao *est) {
     if (inicio == NULL || inicio->prox == NULL) {
         return inicio;
     }
@@ -149,8 +147,7 @@ Historico *merge_sort_lista(Historico *inicio, ComparadorHistorico comparar, boo
 - Parametros: inicio (cabeca da lista), comparar (criterio), decrescente (sentido) e est (contadores opcionais ou NULL).
 - Retorno: ponteiro para a nova cabeca da lista ordenada.
 */
-Historico *insertion_sort_lista(Historico *inicio, ComparadorHistorico comparar, bool decrescente,
-                                EstatisticasOrdenacao *est) {
+Historico *insertion_sort_lista(Historico *inicio, ComparadorHistorico comparar, bool decrescente, EstatisticasOrdenacao *est) {
     Historico *ordenada = NULL;
     Historico *cauda = NULL;
 
