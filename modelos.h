@@ -61,6 +61,8 @@ typedef struct pedido_entrega{
 	float peso_pacote;
 	int id_destino;
 	float valor;
+	char login_despachante[TAM_LOGIN];
+	char nome_despachante[TAM_NOME_USUARIO];
 } Pedido_entrega;
 
 // Histórico dos pedidos ja despachados

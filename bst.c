@@ -144,10 +144,6 @@ NoBST* balancear_no_bst(NoBST* raiz){
 }
 
 
-/* =============================================================================
- *  2. OPERACOES PRINCIPAIS DA BST
- * ========================================================================== */
-
 /*
 - Insere um novo ponto de entrega na arvore sem permitir IDs duplicados, formatando o nome em Title Case e rebalanceando a estrutura.
 - Parametros: raiz (ponteiro para a raiz da arvore), id_ponto (codigo unico), nome_local (nome do local), latitude e longitude (coordenadas).

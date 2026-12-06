@@ -95,6 +95,13 @@ void exibir_historico_paginado(Historico *cabeca, char *titulo, char *subtitulo,
 */
 void consultar_historico_paginado(Historico *cabeca, int itens_por_pagina);
 
+/*
+- Funcao: consultar_historico_paginado_por_despachante
+- Complexidade Temporal: O(n) para filtragem/indexacao + O(k) por pagina exibida
+- Exibe de forma paginada apenas os pedidos despachados pelo login informado (ou todos se login for NULL).
+*/
+void consultar_historico_paginado_por_despachante(Historico *cabeca, char *login_despachante, char *nome_despachante, int itens_por_pagina);
+
 
 /* =============================================================================
  *  4. PERSISTENCIA EM ARQUIVOS (BINARIO E TEXTO)

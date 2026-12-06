@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "registros.h"
 #include "util.h"
 
@@ -125,10 +126,14 @@ void imprimir_historico(Historico *cabeca) {
     if (cabeca == NULL || cabeca->dados_pedidos == NULL) {
         return;
     }
+    char *resp = cabeca->dados_pedidos->nome_despachante[0] != '\0'
+        ? cabeca->dados_pedidos->nome_despachante
+        : "-";
     printf("Codigo de rastreio: %d\n", cabeca->dados_pedidos->cod_rastreio);
     printf("Valor do pedido: %.2f\n", cabeca->dados_pedidos->valor);
     printf("Peso do pacote: %.2f\n", cabeca->dados_pedidos->peso_pacote);
-    printf("Prioridade do pedido: %s\n\n", nome_prioridade(cabeca->dados_pedidos->prioridade));
+    printf("Prioridade do pedido: %s\n", nome_prioridade(cabeca->dados_pedidos->prioridade));
+    printf("Despachante responsavel: %s\n\n", resp);
 }
 
 /*
@@ -154,7 +159,20 @@ void consultar_historico(Historico *cabeca) {
 */
 void imprimir_linha_historico(void *contexto, int indice) {
     Historico **lista = (Historico **) contexto;
-    imprimir_linha_pedido(lista[indice]->dados_pedidos, indice + 1, "");
+    Pedido_entrega *p = lista[indice]->dados_pedidos;
+    if (p == NULL) {
+        return;
+    }
+    char *resp = p->nome_despachante[0] != '\0' ? p->nome_despachante : "-";
+    printf(" %-3d | %-8d | %-12s | %-5d | %6.2f | %9.2f | %-4lu | %-18.18s\n",
+           indice + 1,
+           p->cod_rastreio,
+           nome_prioridade(p->prioridade),
+           p->id_destino,
+           p->peso_pacote,
+           p->valor,
+           p->ordem_chegada,
+           resp);
 }
 
 /*
@@ -185,8 +203,8 @@ void exibir_historico_paginado(Historico *cabeca, char *titulo, char *subtitulo,
     exibir_paginado(
         titulo,
         subtitulo,
-        " #     | Rastreio   | Prioridade   | Destino  | Peso(kg) | Valor(R$)  | Ordem",
-        "-------+------------+--------------+----------+----------+------------+--------",
+        " #   | Rastreio | Prioridade   | Dest. | Peso   | Valor     | Ord. | Despachante",
+        "-----+----------+--------------+-------+--------+-----------+------+------------------",
         indice,
         total,
         itens_por_pagina,
@@ -208,6 +226,60 @@ void consultar_historico_paginado(Historico *cabeca, int itens_por_pagina) {
         NULL,
         itens_por_pagina
     );
+}
+
+/*
+- Exibe de forma paginada apenas os pedidos despachados pelo login informado (ou todos se login_despachante for NULL).
+- Parametros: cabeca (inicio da lista), login_despachante (login para filtrar ou NULL), nome_despachante (nome para o subtitulo) e itens_por_pagina (quantidade por pagina).
+- Retorno: nenhum (void).
+*/
+void consultar_historico_paginado_por_despachante(Historico *cabeca, char *login_despachante, char *nome_despachante, int itens_por_pagina) {
+    if (login_despachante == NULL) {
+        consultar_historico_paginado(cabeca, itens_por_pagina);
+        return;
+    }
+
+    int total = 0;
+    for (Historico *atual = cabeca; atual != NULL; atual = atual->prox) {
+        if (atual->dados_pedidos != NULL &&
+            strcmp(atual->dados_pedidos->login_despachante, login_despachante) == 0) {
+            total++;
+        }
+    }
+
+    if (total == 0) {
+        printf("Voce ainda nao possui pedidos registrados no historico de despacho.\n");
+        espera_enter();
+        return;
+    }
+
+    Historico **indice = (Historico **) malloc(sizeof(Historico *) * (size_t)total);
+    verificar_alocacao(indice);
+
+    int pos = 0;
+    for (Historico *atual = cabeca; atual != NULL; atual = atual->prox) {
+        if (atual->dados_pedidos != NULL &&
+            strcmp(atual->dados_pedidos->login_despachante, login_despachante) == 0) {
+            indice[pos++] = atual;
+        }
+    }
+
+    char subtitulo[128];
+    snprintf(subtitulo, sizeof(subtitulo), "Despachante responsavel: %s (%s)",
+             nome_despachante != NULL ? nome_despachante : "-", login_despachante);
+
+    exibir_paginado(
+        "MEU HISTORICO DE PEDIDOS DESPACHADOS",
+        subtitulo,
+        " #   | Rastreio | Prioridade   | Dest. | Peso   | Valor     | Ord. | Despachante",
+        "-----+----------+--------------+-------+--------+-----------+------+------------------",
+        indice,
+        total,
+        itens_por_pagina,
+        imprimir_linha_historico
+    );
+
+    free(indice);
 }
 
 
@@ -240,6 +312,8 @@ Historico *carregar_historico_bin(Historico *cabeca, char *nome_arquivo) {
             free(pedido_lido);
             break;
         }
+        pedido_lido->login_despachante[TAM_LOGIN - 1] = '\0';
+        pedido_lido->nome_despachante[TAM_NOME_USUARIO - 1] = '\0';
 
         Historico *novo = (Historico *) malloc(sizeof(Historico));
         verificar_alocacao(novo);
@@ -309,18 +383,22 @@ int salvar_historico_txt(Historico *cabeca, char *nome_arquivo) {
     }
 
     // Cabecalho para facilitar a leitura do arquivo de texto
-    fprintf(arq, "cod_rastreio;prioridade;ordem_chegada;peso_pacote;id_destino;valor\n");
+    fprintf(arq, "cod_rastreio;prioridade;ordem_chegada;peso_pacote;id_destino;valor;despachante\n");
 
     Historico *atual = cabeca;
     while (atual != NULL) {
         if (atual->dados_pedidos != NULL) {
-            fprintf(arq, "%d;%d;%lu;%.2f;%d;%.2f\n",
+            char *resp = atual->dados_pedidos->nome_despachante[0] != '\0'
+                ? atual->dados_pedidos->nome_despachante
+                : "-";
+            fprintf(arq, "%d;%d;%lu;%.2f;%d;%.2f;%s\n",
                     atual->dados_pedidos->cod_rastreio,
                     atual->dados_pedidos->prioridade,
                     atual->dados_pedidos->ordem_chegada,
                     atual->dados_pedidos->peso_pacote,
                     atual->dados_pedidos->id_destino,
-                    atual->dados_pedidos->valor);
+                    atual->dados_pedidos->valor,
+                    resp);
         }
         atual = atual->prox;
     }
