@@ -280,8 +280,9 @@ Pedido_entrega *duplicar_pedido(Pedido_entrega *original) {
 Historico *copiar_historico(Historico *original) {
     Historico *copia = NULL;
     Historico *cauda = NULL;
+    Historico *atual;
 
-    for (Historico *atual = original; atual != NULL; atual = atual->prox) {
+    for (atual = original; atual != NULL; atual = atual->prox) {
         if (atual->dados_pedidos != NULL) {
             anexar_no_final(&copia, &cauda, duplicar_pedido(atual->dados_pedidos));
         }
@@ -346,7 +347,8 @@ void gerar_relatorio_ordenado(Historico *historico, ComparadorHistorico comparar
 */
 Historico *gerar_historico_teste(int n) {
     Historico *cabeca = NULL;
-    for (int i = 0; i < n; i++) {
+    int i;
+    for (i = 0; i < n; i++) {
         Pedido_entrega *p = (Pedido_entrega *) malloc(sizeof(Pedido_entrega));
         verificar_alocacao(p);
         memset(p, 0, sizeof(Pedido_entrega));
@@ -373,7 +375,8 @@ ResultadoBench medir(FuncaoOrdenacao algoritmo, Historico *fonte, ComparadorHist
     r.ordenada = algoritmo(copiar_historico(fonte), comparar, decrescente, &r.est);
 
     clock_t total = 0;
-    for (int i = 0; i < repeticoes; i++) {
+    int i;
+    for (i = 0; i < repeticoes; i++) {
         Historico *copia = copiar_historico(fonte);
 
         clock_t inicio = clock();
@@ -413,7 +416,8 @@ void comparar_algoritmos(ComparadorHistorico comparar, bool decrescente) {
     printf(" Movimentacoes: nos religados (lista encadeada nao faz trocas de valores)\n");
     printf("==============================================================\n\n");
 
-    for (int v = 0; v < NUM_VOLUMES; v++) {
+    int v;
+    for (v = 0; v < NUM_VOLUMES; v++) {
         Historico *fonte = gerar_historico_teste(volumes[v]);
 
         printf("N = %d  (media de %d execucoes)\n", volumes[v], repeticoes[v]);
@@ -470,8 +474,9 @@ Pedido_entrega criar_pedido_carga(int cod_rastreio, int id_destino, int indice) 
 */
 int carregar_pontos(Sistema *s, int ids[], int max) {
     int prox_id = bst_maior_id(s->arvore_pontos_de_entrega) + 1;
+    int i;
 
-    for (int i = 0; i < max; i++) {
+    for (i = 0; i < max; i++) {
         int id = prox_id + i;
         char nome[TAM_NOME_LOCAL];
         snprintf(nome, sizeof nome, "Ponto_%06d", id);
@@ -493,7 +498,8 @@ int carregar_pontos(Sistema *s, int ids[], int max) {
 */
 int carregar_pendentes(Sistema *s, int ids[], int num_ids, int quantidade, int *prox_cod) {
     int inseridos = 0;
-    for (int i = 0; i < quantidade; i++) {
+    int i;
+    for (i = 0; i < quantidade; i++) {
         Pedido_entrega p = criar_pedido_carga((*prox_cod)++, ids[i % num_ids], i);
         if (!heap_insere(s->pedidos_de_entrega_pendentes, p)) {
             break;
@@ -514,7 +520,8 @@ int carregar_despachados(Sistema *s, int ids[], int num_ids, int quantidade, int
         prox_ordem = historico_proxima_ordem(s->pedidos_de_entrega_despachados);
     }
 
-    for (int i = 0; i < quantidade; i++) {
+    int i;
+    for (i = 0; i < quantidade; i++) {
         Pedido_entrega p = criar_pedido_carga((*prox_cod)++, ids[i % num_ids], i);
         strncpy(p.nome_despachante, "Sistema (Carga)", TAM_NOME_USUARIO - 1);
         p.nome_despachante[TAM_NOME_USUARIO - 1] = '\0';

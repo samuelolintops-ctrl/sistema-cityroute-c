@@ -270,7 +270,8 @@ void heap_exibir(Heap *h){
         printf("\nFila de pedidos pendentes vazia.\n");
         return;
     }
-    for(int i = 0; i < h->tamanho; i++){
+    int i;
+    for(i = 0; i < h->tamanho; i++){
         printf("\n== Informacoes do %d Pedido: ==", i + 1);
         if(i == 0){
             printf("\n >> Pedido prioritario: <<");
@@ -322,7 +323,8 @@ int heap_existe_destino(Heap *h, int id_destino){
     if(h == NULL || h->dados == NULL || h->tamanho == 0){
         return 0;
     }
-    for(int i = 0; i < h->tamanho; i++){
+    int i;
+    for(i = 0; i < h->tamanho; i++){
         if(h->dados[i].id_destino == id_destino){
             return 1;
         }
@@ -339,7 +341,8 @@ int heap_existe_codigo(Heap *h, int cod_rastreio){
     if(h == NULL || h->dados == NULL || h->tamanho == 0){
         return 0;
     }
-    for(int i = 0; i < h->tamanho; i++){
+    int i;
+    for(i = 0; i < h->tamanho; i++){
         if(h->dados[i].cod_rastreio == cod_rastreio){
             return 1;
         }
@@ -357,7 +360,8 @@ int heap_maior_codigo(Heap *h){
         return 0;
     }
     int maior = 0;
-    for(int i = 0; i < h->tamanho; i++){
+    int i;
+    for(i = 0; i < h->tamanho; i++){
         if(h->dados[i].cod_rastreio > maior){
             maior = h->dados[i].cod_rastreio;
         }

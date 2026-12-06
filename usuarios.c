@@ -64,7 +64,8 @@ int usuario_buscar_indice(TabelaUsuarios *t, char *login){
     login_busca[TAM_LOGIN - 1] = '\0';
     string_para_minusculo(login_busca);
 
-    for(int i = 0; i < t->tamanho; i++){
+    int i;
+    for(i = 0; i < t->tamanho; i++){
         if(strcmp(t->dados[i].login, login_busca) == 0){
             return i;
         }
@@ -94,7 +95,8 @@ int usuario_contar_perfil(TabelaUsuarios *t, PerfilUsuario perfil){
         return 0;
     }
     int total = 0;
-    for(int i = 0; i < t->tamanho; i++){
+    int i;
+    for(i = 0; i < t->tamanho; i++){
         if(t->dados[i].perfil == perfil){
             total++;
         }
@@ -165,7 +167,8 @@ int usuario_remover(TabelaUsuarios *t, char *login){
         return 0;
     }
 
-    for(int i = idx; i < t->tamanho - 1; i++){
+    int i;
+    for(i = idx; i < t->tamanho - 1; i++){
         t->dados[i] = t->dados[i + 1];
     }
     t->tamanho--;
