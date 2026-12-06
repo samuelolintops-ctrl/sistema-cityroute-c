@@ -879,3 +879,102 @@ void menu_alterar_propria_senha(Sistema *sys) {
     }
     espera_enter();
 }
+
+/*
+- Funcao auxiliar interna: executa o menu principal adaptado ao perfil do usuario autenticado.
+- Parametros: sys (ponteiro para a estrutura principal do sistema).
+- Retorno: 1 se o usuario escolheu trocar de conta (logout), 0 se escolheu sair do sistema.
+*/
+int executar_sessao_usuario(Sistema *sys) {
+    char *opcoes_admin[] = {
+        "Pontos de Entrega",
+        "Pedidos e Fila de Despacho",
+        "Historico de Pedidos",
+        "Relatorios e Analise de Desempenho",
+        "Gerenciamento de Usuarios",
+        "Alterar Minha Senha",
+        "Trocar de Usuario (Logout)",
+        "Sair do Sistema"
+    };
+    char *opcoes_despachante[] = {
+        "Pedidos e Fila de Despacho",
+        "Pontos de Entrega (Consulta)",
+        "Alterar Minha Senha",
+        "Trocar de Usuario (Logout)",
+        "Sair do Sistema"
+    };
+    char *opcoes_analista[] = {
+        "Pontos de Entrega (Consulta)",
+        "Historico de Pedidos",
+        "Relatorios e Analise de Desempenho",
+        "Alterar Minha Senha",
+        "Trocar de Usuario (Logout)",
+        "Sair do Sistema"
+    };
+
+    while (sys->usuario_logado != NULL) {
+        PerfilUsuario perfil = sys->usuario_logado->perfil;
+        char **opcoes;
+        int qtd_opcoes;
+
+        if (perfil == PERFIL_ADMIN) {
+            opcoes = opcoes_admin;
+            qtd_opcoes = (int)(sizeof(opcoes_admin) / sizeof(opcoes_admin[0]));
+        } else if (perfil == PERFIL_DESPACHANTE) {
+            opcoes = opcoes_despachante;
+            qtd_opcoes = (int)(sizeof(opcoes_despachante) / sizeof(opcoes_despachante[0]));
+        } else {
+            opcoes = opcoes_analista;
+            qtd_opcoes = (int)(sizeof(opcoes_analista) / sizeof(opcoes_analista[0]));
+        }
+
+        limpa_tela();
+        printf("=========================================\n");
+        printf("              CITYROUTE C                \n");
+        printf("=========================================\n");
+        printf(" Usuario: %s (%s)\n", sys->usuario_logado->nome, sys->usuario_logado->login);
+        printf(" Perfil : %s\n", nome_perfil(perfil));
+        printf("=========================================\n");
+
+        int opc = mostra_menu(opcoes, qtd_opcoes);
+
+        if (opc == 0) {
+            return 0; // Sair do sistema
+        }
+
+        if (perfil == PERFIL_ADMIN) {
+            switch (opc) {
+                case 1: menu_ponto_entrega(sys); break;
+                case 2: menu_pedidos(sys); break;
+                case 3: menu_historico(sys); break;
+                case 4: menu_relatorio(sys); break;
+                case 5: menu_usuarios(sys); break;
+                case 6: menu_alterar_propria_senha(sys); break;
+                case 7:
+                    sys->usuario_logado = NULL;
+                    return 1; // Logout
+            }
+        } else if (perfil == PERFIL_DESPACHANTE) {
+            switch (opc) {
+                case 1: menu_pedidos(sys); break;
+                case 2: menu_ponto_entrega(sys); break;
+                case 3: menu_alterar_propria_senha(sys); break;
+                case 4:
+                    sys->usuario_logado = NULL;
+                    return 1; // Logout
+            }
+        } else {
+            switch (opc) {
+                case 1: menu_ponto_entrega(sys); break;
+                case 2: menu_historico(sys); break;
+                case 3: menu_relatorio(sys); break;
+                case 4: menu_alterar_propria_senha(sys); break;
+                case 5:
+                    sys->usuario_logado = NULL;
+                    return 1; // Logout
+            }
+        }
+    }
+
+    return 1;
+}
