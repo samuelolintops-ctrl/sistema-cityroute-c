@@ -35,6 +35,7 @@ void cadastro_inicial_admin(Sistema *sys, char *arq_usuarios);
 int menu_login(Sistema *sys);
 
 
+
 /* =============================================================================
  *  2. SUBMENUS DE OPERACOES LOGISTICAS
  * ========================================================================== */
@@ -125,5 +126,12 @@ void menu_usuarios(Sistema *sys);
 - Permite ao usuario autenticado alterar sua propria senha mediante confirmacao da senha atual.
 */
 void menu_alterar_propria_senha(Sistema *sys);
+
+/*
+- Funcao: executar_sessao_usuario
+- Complexidade Temporal: O(1) por exibicao do menu principal (varia conforme o submenu escolhido)
+- Funcao auxiliar interna: executa o menu principal adaptado ao perfil do usuario logado.
+*/
+int executar_sessao_usuario(Sistema *sys);
 
 #endif // MENU_H_INCLUDED
