@@ -3,8 +3,6 @@
 Projeto desenvolvido em C (C11) para a disciplina de **Estrutura de Dados I** (Ciência da Computação — UESC).  
 O sistema simula uma central de distribuição urbana via terminal, oferecendo gerenciamento de pontos de entrega, fila de despacho por prioridade, histórico de operações com rastreabilidade de despachante, controle de acesso por perfis de usuário, listagens paginadas, persistência automática em disco e análise comparativa de algoritmos de ordenação.
 
-> Para documentação completa com fluxogramas detalhados e guia de mensagens de erro, consulte também o [MANUAL_DO_SISTEMA.pdf](MANUAL_DO_SISTEMA.pdf).
-
 ---
 
 ## Estruturas de Dados e Algoritmos
