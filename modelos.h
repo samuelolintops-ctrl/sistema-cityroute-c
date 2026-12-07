@@ -85,11 +85,11 @@ typedef int (*ComparadorHistorico)(Historico *, Historico *, bool decrescente);
 
 // Consolidação dos entrypoints para estruturas de dados de armazenamento em memoria
 typedef struct sistema {
-    NoBST          *arvore_pontos_de_entrega;
-    Heap           *pedidos_de_entrega_pendentes;
-    Historico      *pedidos_de_entrega_despachados;
+    NoBST *arvore_pontos_de_entrega;
+    Heap *pedidos_de_entrega_pendentes;
+    Historico *pedidos_de_entrega_despachados;
     TabelaUsuarios *usuarios;
-    Usuario        *usuario_logado;
+    Usuario *usuario_logado;
 } Sistema;
 
 

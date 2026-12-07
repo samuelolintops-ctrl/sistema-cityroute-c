@@ -413,7 +413,7 @@ void comparar_algoritmos(ComparadorHistorico comparar, bool decrescente) {
     printf(" Comparacao de algoritmos de ordenacao\n");
     printf(" Criterio: %s | Ordem: %s\n", nome_criterio(comparar), decrescente ? "decrescente" : "crescente");
     printf(" Tempo: so a ordenacao (copia e free ficam fora da medicao)\n");
-    printf(" Movimentacoes: nos religados (lista encadeada nao faz trocas de valores)\n");
+    printf(" Movimentacoes: nos religados\n");
     printf("==============================================================\n\n");
 
     int v;
