@@ -121,7 +121,11 @@ Historico *intercalar(Historico *esq, Historico *dir, ComparadorHistorico compar
     }
 
     /* O que sobrou ja esta ordenado e encadeado: um unico religamento. */
-    cauda->prox = (esq != NULL) ? esq : dir;
+    Historico *restante = (esq != NULL) ? esq : dir;
+    cauda->prox = restante;
+    if (restante != NULL) {
+        contar_movimentacao(est);
+    }
     return sentinela.prox;
 }
 
